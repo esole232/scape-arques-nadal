@@ -2209,4 +2209,302 @@
         updateHUD(); saveState(); closeModal();
         showToast("🎯 Molt ben calculat (60 llapis freds ÷ 12 = 5)! El 5è dígit secret és el 5");
       } else {
-        showToast
+        showToast("❌ Calcula primer 3/5 de 150 (= 90), resta-ho del total (= 60) i divideix entre 12!");
+      }
+    }
+
+    // L) CLASSE DE 6È: Piràmide Numèrica de Nombres Enters -> 6è Dígit: 8
+    function openPyramidChallenge() {
+      openModal(`
+        <h2 style="color:var(--gold); margin-top:0;">🧮 Piràmide Numèrica de Nombres Enters (6è)</h2>
+        <p>Cada casella és la <strong>suma de les dues caselles que té just a sota</strong>. Completa els buits (vigila els signes negatius!) per descobrir el cim:</p>
+        <div style="margin:14px 0;">
+          <div class="pyramid-row">
+            <input type="number" id="p_top" class="pyr-input" placeholder="?" />
+          </div>
+          <div class="pyramid-row">
+            <input type="number" id="p_m1" class="pyr-input" placeholder="?" />
+            <div class="pyr-cell">5</div>
+          </div>
+          <div class="pyramid-row">
+            <div class="pyr-cell">-4</div>
+            <input type="number" id="p_b2" class="pyr-input" placeholder="?" />
+            <div class="pyr-cell">-2</div>
+          </div>
+          <div class="pyramid-row">
+            <div class="pyr-cell">-9</div>
+            <div class="pyr-cell">5</div>
+            <div class="pyr-cell">2</div>
+            <input type="number" id="p_base4" class="pyr-input" placeholder="?" />
+          </div>
+        </div>
+        <button class="btn btn-green" onclick="checkPyramid()">Validar Piràmide</button>
+      `);
+    }
+    function checkPyramid() {
+      const base4 = Number(document.getElementById("p_base4").value);
+      const b2 = Number(document.getElementById("p_b2").value);
+      const m1 = Number(document.getElementById("p_m1").value);
+      const top = Number(document.getElementById("p_top").value);
+
+      if (base4 === -4 && b2 === 7 && m1 === 3 && top === 8) {
+        state.digits.classe6 = 8;
+        updateHUD(); saveState(); closeModal();
+        showToast("🏆 Piràmide d'enters perfecta! El 6è i últim dígit és el 8!");
+      } else {
+        showToast("❌ Revisa les sumes amb nombres negatius! Recorda: (+5) + (+2) = +7, i (-4) + (+7) = +3.");
+      }
+    }
+
+    // M) VESTÍBUL: Caixa Forta Final, Música Nadalenca, Confeti i Rànquings Separats
+    function openFinalSafe() {
+      const hasCard = hasItem("targeta3d");
+      openModal(`
+        <h2 style="color:var(--gold); margin-top:0;">🔐 Caixa Forta Central del Vestíbul</h2>
+        <p>Per alliberar la <strong>Clau Mestra</strong> de l'escola necessites:</p>
+        <ul>
+          <li>Targeta d'Accés 3D: <strong>${hasCard ? "✅ A punt a l'inventari" : "❌ Encara no la tens (ves a 3D/Robòtica)"}</strong></li>
+          <li>Codi secret de 6 dígits (en l'ordre de la Llibreta):</li>
+        </ul>
+        <input type="text" id="final-code" class="puzzle-input" maxlength="6" placeholder="Ex: 123456" style="letter-spacing:6px; font-size:1.3rem; text-align:center; width:200px;" />
+        <br/><br/>
+        <button class="btn btn-gold" onclick="checkFinalSafe()">Obrir la Caixa Forta!</button>
+      `);
+    }
+
+    function checkFinalSafe() {
+      if (!hasItem("targeta3d")) {
+        showToast("❌ Primer has d'imprimir i recollir la Targeta d'Accés 3D a l'aula de Robòtica!");
+        return;
+      }
+      const code = document.getElementById("final-code").value.trim();
+      if (code === "497258") {
+        state.finished = true;
+        clearInterval(timerInterval);
+        saveState();
+        
+        playSound("victory");
+        launchConfetti();
+
+        const roleLabel = state.role === "mestre" ? "🍎 Mestre/a" : "🎒 Alumne/a";
+
+        // Còpia de seguretat local
+        let ranking = [];
+        try { ranking = JSON.parse(safeGetStorage(RANKING_KEY) || "[]"); } catch (e) {}
+        ranking.push({
+          team: state.teamName,
+          score: state.score,
+          seconds: state.seconds,
+          role: state.role
+        });
+        safeSetStorage(RANKING_KEY, JSON.stringify(ranking));
+
+        // Enviament automàtic a Google Sheets
+        if (SCRIPT_URL.startsWith("https://")) {
+          fetch(SCRIPT_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+              team: state.teamName,
+              score: state.score,
+              seconds: state.seconds,
+              role: state.role
+            })
+          }).catch(() => {});
+        }
+
+        openModal(`
+          <div style="text-align:center;">
+            <div style="font-size:2.4rem; margin-bottom:6px;">🎊🎄🏆🎄🎊</div>
+            <h1 style="color:var(--green); margin-top:0; font-size:1.45rem;">MISSIÓ COMPLETADA, ${state.teamName.toUpperCase()}!</h1>
+            <p style="font-size:1rem;">Categoria: <strong>${roleLabel}</strong> • Heu superat <strong>SCAPE ARQUES: Operació Nadal</strong>! Bones vacances!</p>
+            <div style="background:#0f172a; padding:12px; border-radius:12px; margin:12px 0; border:2px solid var(--gold);">
+              <p style="margin:4px 0; font-size:1.1rem;">⏱️ Temps total: <strong>${formatTime(state.seconds)}</strong></p>
+              <p style="margin:4px 0; font-size:1.2rem; color:var(--gold);">⭐ Puntuació final: <strong>${state.score} punts</strong></p>
+            </div>
+            <button class="btn btn-blue" onclick="showLeaderboard('${state.role}')">🏆 Veure Rànquing (${state.role === "mestre" ? "Mestres" : "Alumnes"})</button>
+          </div>
+        `);
+      } else {
+        playSound("error");
+        showToast("❌ Codi incorrecte! Comprova l'ordre dels 6 dígits a la Llibreta.");
+      }
+    }
+
+    // =========================================================
+    // 6. PLÀNOL HORITZONTAL AMB XINXETES CENTRADES A CADA SALA
+    // =========================================================
+    function openMap() {
+      const upperFloorUnlocked = state.flags.ascensor_obert;
+
+      const mapPins = [
+        { id: "biblioteca",      label: "📚 Biblioteca",      x: 11, y: 14 },
+        { id: "consergeria",     label: "🔑 Consergeria",     x: 21, y: 26 },
+        { id: "vestibul",        label: "🚪 Vestíbul",        x: 28, y: 42 },
+        { id: "psicomotricitat", label: "🤸 Psicomotricitat", x: 26, y: 61 },
+        { id: "parc_infantil",   label: "🛝 Parc Infantil",   x: 16, y: 82 },
+        { id: "olivera",         label: "🌳 Olivera",         x: 36, y: 16 },
+        { id: "robotica",        label: "🤖 3D / Robòtica",   x: 53, y: 11 },
+        { id: "sala_mestres",    label: "☕ Sala Mestres",    x: 54, y: 26 },
+        { id: "pingpong",        label: "🏓 Ping-Pong",       x: 53, y: 45 },
+        { id: "pista",           label: "⚽ Pista",           x: 68, y: 74 },
+        { id: "paticontes",      label: "📖 Paticontes",      x: 70, y: 11 },
+        { id: "menjador",        label: "🍽️ Menjador",        x: 87, y: 14 },
+        { id: "gimnas",          label: "🎭 Gimnàs",          x: 88, y: 36 },
+        { id: "picnic",          label: "🧺 Pícnic",          x: 88, y: 54 },
+        { id: "musica",          label: "🎵 Música",          x: 88, y: 72 }
+      ];
+
+      const pinsHTML = mapPins.map(p => `
+        <button class="map-pin"
+                style="left:${p.x}%; top:${p.y}%;"
+                onclick="goRoom('${p.id}')"
+                title="Anar a ${p.label}">
+          ${p.label}
+        </button>
+      `).join("");
+
+      openModal(`
+        <h2 style="margin:0 0 6px 0; color:var(--gold); font-size:1.15rem; padding-right:36px;">🗺️ Plànol Interactiu de l'Escola</h2>
+        <div class="map-stage">
+          <img src="mapa escola.jpeg" alt="Plànol de l'escola" class="map-rotated-img" />
+          ${pinsHTML}
+        </div>
+        <div style="margin-top:6px; padding-top:6px; border-top:1px solid #334155; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px;">
+          <span style="font-size:0.88rem; font-weight:bold; color:#93c5fd;">🏢 Pis Superior:</span>
+          ${upperFloorUnlocked ? `
+            <div style="display:flex; flex-wrap:wrap; gap:6px;">
+              <button class="btn btn-blue" style="padding:5px 10px; font-size:0.82rem;" onclick="goRoom('passadis_sup')">🤖 Passadís Superior</button>
+              <button class="btn btn-blue" style="padding:5px 10px; font-size:0.82rem;" onclick="goRoom('tutoria_sup')">📐 Tutoria Superior</button>
+              <button class="btn btn-blue" style="padding:5px 10px; font-size:0.82rem;" onclick="goRoom('classe_sup')">🧮 Classe de 6è</button>
+            </div>
+          ` : `
+            <span style="font-size:0.8rem; color:#fca5a5;">🔒 Bloquejat (cal obrir l'ascensor a <strong>Paticontes</strong>).</span>
+          `}
+        </div>
+      `);
+    }
+
+    function goRoom(roomId) {
+      closeModal();
+      renderRoom(roomId);
+    }
+
+    function openNotebook() {
+      const d = state.digits;
+      openModal(`
+        <h2 style="margin-top:0; color:var(--gold);">🔢 Llibreta dels 6 Dígits Secrets</h2>
+        <p>Aquests són els 6 dígits en l'ordre exacte per obrir la caixa forta del <strong>Vestíbul</strong>:</p>
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap:8px; margin-top:10px;">
+          <div class="stat-badge">1️⃣ Biblioteca:<br><span style="font-size:1.35rem; color:var(--gold);">${d.biblio ?? "?"}</span></div>
+          <div class="stat-badge">2️⃣ Música:<br><span style="font-size:1.35rem; color:var(--gold);">${d.musica ?? "?"}</span></div>
+          <div class="stat-badge">3️⃣ Menjador:<br><span style="font-size:1.35rem; color:var(--gold);">${d.menjador ?? "?"}</span></div>
+          <div class="stat-badge">4️⃣ Olivera:<br><span style="font-size:1.35rem; color:var(--gold);">${d.olivera ?? "?"}</span></div>
+          <div class="stat-badge">5️⃣ Tutoria Sup.:<br><span style="font-size:1.35rem; color:var(--gold);">${d.tutoria ?? "?"}</span></div>
+          <div class="stat-badge">6️⃣ Classe 6è:<br><span style="font-size:1.35rem; color:var(--gold);">${d.classe6 ?? "?"}</span></div>
+        </div>
+      `);
+    }
+
+    // =========================================================
+    // RÀNQUINGS SEPARATS (ALUMNES / MESTRES)
+    // =========================================================
+    let cachedAllRankings = [];
+    let currentRankTab = "alumne";
+
+    async function showLeaderboard(initialTab) {
+      currentRankTab = initialTab || selectedRole || "alumne";
+
+      openModal(`
+        <h2 style="margin-top:0; color:var(--gold);">🏆 Rànquings — SCAPE ARQUES: Operació Nadal</h2>
+        <div class="rank-tabs">
+          <button id="tab-rank-alumne" class="rank-tab-btn ${currentRankTab === "alumne" ? "active" : ""}" onclick="switchRankTab('alumne')">🎒 Rànquing Alumnes</button>
+          <button id="tab-rank-mestre" class="rank-tab-btn ${currentRankTab === "mestre" ? "active" : ""}" onclick="switchRankTab('mestre')">🍎 Rànquing Mestres</button>
+        </div>
+        <p id="rank-status" style="color:#93c5fd; font-size:0.88rem; margin:0 0 8px;">⏳ Carregant classificació...</p>
+        <table style="width:100%; border-collapse:collapse; text-align:left;">
+          <thead>
+            <tr style="background:#0f172a; color:#93c5fd;">
+              <th style="padding:8px;">#</th>
+              <th style="padding:8px;" id="rank-col-name">Equip</th>
+              <th style="padding:8px;">Puntuació</th>
+              <th style="padding:8px;">Temps</th>
+            </tr>
+          </thead>
+          <tbody id="rank-tbody"></tbody>
+        </table>
+      `);
+
+      try {
+        if (SCRIPT_URL.startsWith("https://")) {
+          const res = await fetch(SCRIPT_URL);
+          cachedAllRankings = await res.json();
+          const st = document.getElementById("rank-status");
+          if (st) st.textContent = "🌐 Classificació en directe actualitzada";
+        } else {
+          throw new Error("URL no configurada");
+        }
+      } catch (err) {
+        try { cachedAllRankings = JSON.parse(safeGetStorage(RANKING_KEY) || "[]"); } catch (e) { cachedAllRankings = []; }
+        const st = document.getElementById("rank-status");
+        if (st) st.textContent = "📱 Mostrant puntuacions locals d'aquest dispositiu";
+      }
+
+      renderRankTable();
+    }
+
+    function switchRankTab(tab) {
+      currentRankTab = tab;
+      document.getElementById("tab-rank-alumne").classList.toggle("active", tab === "alumne");
+      document.getElementById("tab-rank-mestre").classList.toggle("active", tab === "mestre");
+      renderRankTable();
+    }
+
+    function renderRankTable() {
+      const tbody = document.getElementById("rank-tbody");
+      const colName = document.getElementById("rank-col-name");
+      if (!tbody) return;
+
+      colName.textContent = currentRankTab === "mestre" ? "Mestre/a" : "Equip";
+
+      const filtered = cachedAllRankings
+        .filter(r => (r.role || "alumne") === currentRankTab)
+        .sort((a, b) => b.score - a.score || a.seconds - b.seconds);
+
+      tbody.innerHTML = filtered.length ? filtered.map((r, i) => `
+        <tr style="border-bottom:1px solid #334155;">
+          <td style="padding:8px;">${i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : i + 1}</td>
+          <td style="padding:8px; font-weight:bold;">${r.team}</td>
+          <td style="padding:8px; color:var(--gold); font-weight:bold;">${r.score} pts</td>
+          <td style="padding:8px;">${formatTime(r.seconds)}</td>
+        </tr>
+      `).join("") : `<tr><td colspan="4" style="padding:16px; text-align:center; color:#94a3b8;">Encara no hi ha cap puntuació registrada a la categoria de ${currentRankTab === "mestre" ? "Mestres" : "Alumnes"}.</td></tr>`;
+    }
+
+    // =========================================================
+    // 7. MODALS I NOTIFICACIONS
+    // =========================================================
+    function openModal(html) {
+      document.getElementById("modal-content").innerHTML = html;
+      document.getElementById("modal-backdrop").style.display = "flex";
+    }
+
+    function closeModal() {
+      clearInterval(dodgeInterval);
+      document.getElementById("modal-backdrop").style.display = "none";
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { t.style.display = "none"; }, 4000);
+    }
+
+    window.onload = loadState;
+  </script>
+</body>
+</html>

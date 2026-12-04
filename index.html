@@ -2,7 +2,7 @@
 <html lang="ca">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SCAPE ARQUES: Operació Nadal</title>
   <style>
     :root {
@@ -20,7 +20,9 @@
       height: 100vh; height: 100dvh;
       width: 100vw;
       background: var(--bg); color: var(--text);
-      overflow: hidden; user-select: none; -webkit-user-select: none;
+      overflow-x: hidden;
+      overflow-y: auto;
+      user-select: none; -webkit-user-select: none;
       display: flex; flex-direction: column;
     }
     input, select, textarea {
@@ -232,7 +234,7 @@
       white-space: nowrap;
     }
 
-    /* ZONA D'ESCENA ADAPTADA A PANTALLA COMPLETA */
+    /* ZONA D'ESCENA ADAPTADA A PANTALLA COMPLETA (ORDINADOR I HORITZONTAL) */
     #game-container {
       flex: 1 1 auto;
       min-height: 0;
@@ -258,7 +260,7 @@
       border: 2px solid #334155;
       box-shadow: 0 8px 25px rgba(0,0,0,0.7);
     }
-    #scene-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    #scene-img { width: 100%; height: 100%; object-fit: contain; display: block; }
     #scene-title {
       position: absolute; top: 10px; left: 10px; background: rgba(15, 23, 42, 0.88);
       padding: 5px 12px; border-radius: 8px; border: 1px solid var(--gold);
@@ -463,9 +465,113 @@
     }
 
     /* =========================================================
-       OPTIMITZACIÓ MÒBIL EN HORITZONTAL (LANDSCAPE) I PANTALLES BAIXES
+       1. OPTIMITZACIÓ MÒBIL EN VERTICAL (PORTRAIT):
+          IMATGE 100% SENCERA I SENSE RETALLAR + ZOOM AMB ELS DITS
        ========================================================= */
-    @media (max-height: 560px) {
+    @media (orientation: portrait) and (max-width: 900px) {
+      #hud {
+        padding: 6px 8px;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 6px;
+      }
+      .hud-group {
+        gap: 5px;
+      }
+      #hud .btn, .stat-badge {
+        padding: 5px 8px;
+        font-size: 0.8rem;
+      }
+
+      #game-container {
+        padding: 6px;
+        justify-content: center;
+        overflow: visible;
+      }
+
+      /* La caixa de l'escena pren l'amplada completa i manté la proporció exacta 4:3 de la foto */
+      #scene-wrapper {
+        width: 100%;
+        height: auto;
+        max-height: 100%;
+        aspect-ratio: 4 / 3;
+      }
+      #scene-img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+      #scene-title {
+        top: 6px;
+        left: 6px;
+        padding: 3px 8px;
+        font-size: 0.78rem;
+      }
+
+      /* El text de la sala passa a sota de la foto perquè no tapi cap zona de la imatge */
+      #scene-banner {
+        position: static;
+        width: 100%;
+        background: #020617;
+        border: 1px solid #334155;
+        border-top: none;
+        border-radius: 0 0 10px 10px;
+        padding: 8px 10px;
+        font-size: 0.82rem;
+        line-height: 1.35;
+        margin-top: -2px;
+      }
+
+      .world-item {
+        font-size: 1.75rem;
+      }
+
+      #inventory-bar {
+        padding: 6px 8px;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 6px;
+      }
+      #inv-items {
+        display: flex;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        min-height: 36px;
+        gap: 6px;
+      }
+      .inv-actions {
+        justify-content: space-between;
+      }
+      .inv-actions .btn {
+        flex: 1;
+        padding: 7px 10px;
+        font-size: 0.82rem;
+      }
+
+      /* Plànol en vertical */
+      .map-stage {
+        width: 100%;
+        max-width: 100%;
+        aspect-ratio: 4 / 3;
+      }
+      .map-pin {
+        padding: 2px 5px;
+        font-size: 0.6rem;
+        border-width: 1px;
+      }
+      .grid-sliding-3x3 {
+        grid-template-columns: repeat(3, 82px);
+      }
+      .tile-img-btn {
+        width: 82px;
+        height: 82px;
+      }
+    }
+
+    /* =========================================================
+       2. OPTIMITZACIÓ MÒBIL EN HORITZONTAL (LANDSCAPE)
+       ========================================================= */
+    @media (orientation: landscape) and (max-height: 560px) {
       #start-screen {
         padding: 8px 12px;
         justify-content: center;
@@ -631,23 +737,6 @@
         height: 56px;
       }
     }
-
-    /* Ajust extra per a pantalles estretes en vertical */
-    @media (max-width: 640px) and (min-height: 561px) {
-      #hud {
-        padding: 6px 8px;
-        flex-wrap: wrap;
-        justify-content: center;
-      }
-      #hud .btn, .stat-badge {
-        padding: 4px 8px;
-        font-size: 0.78rem;
-      }
-      .map-pin {
-        padding: 2px 5px;
-        font-size: 0.62rem;
-      }
-    }
   </style>
 </head>
 <body>
@@ -709,8 +798,8 @@
       <div id="scene-title">Gimnàs</div>
       <div id="hotspots-layer"></div>
       <div id="world-items-layer"></div>
-      <div id="scene-banner">Explora l'escena fent clic sobre els elements sospitosos.</div>
     </div>
+    <div id="scene-banner">Explora l'escena fent clic sobre els elements sospitosos.</div>
   </main>
 
   <!-- INVENTARI INFERIOR -->
@@ -914,7 +1003,7 @@
     // =========================================================
     // 1. OBJECTES, COMBINACIONS I ESTAT DE LA PARTIDA
     // =========================================================
-    const STORAGE_KEY = "escape_arques_nadal_v13";
+    const STORAGE_KEY = "escape_arques_nadal_v14";
     const RANKING_KEY = "escape_arques_nadal_ranking_v2";
 
     const ITEMS_DB = {

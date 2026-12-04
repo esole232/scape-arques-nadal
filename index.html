@@ -1,0 +1,2302 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SCAPE ARQUES: Operació Nadal</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --accent: #ef4444;
+      --gold: #f59e0b;
+      --green: #10b981;
+      --blue: #3b82f6;
+      --text: #f8fafc;
+    }
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+    html, body {
+      margin: 0; padding: 0; height: 100vh; width: 100vw;
+      background: var(--bg); color: var(--text);
+      overflow: hidden; user-select: none;
+      display: flex; flex-direction: column;
+    }
+
+    /* =========================================================
+       PANTALLA INICIAL ESTIL VIDEOJOC: SCAPE ARQUES: OPERACIÓ NADAL
+       ========================================================= */
+    #start-screen {
+      position: fixed; inset: 0;
+      background: radial-gradient(circle at 50% 25%, #1e1b4b 0%, #090d16 70%, #020617 100%);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      z-index: 1000; padding: 14px; text-align: center; overflow-y: auto;
+    }
+    #snow-canvas {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 1;
+    }
+    .card-start {
+      position: relative; z-index: 2;
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(10px);
+      border: 2px solid rgba(250, 204, 21, 0.65);
+      border-radius: 22px;
+      padding: 20px 28px;
+      max-width: 620px;
+      width: 100%;
+      box-shadow: 0 0 50px rgba(239, 68, 68, 0.25), 0 25px 60px rgba(0,0,0,0.85);
+      animation: cardPop 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes cardPop {
+      from { opacity: 0; transform: scale(0.92) translateY(15px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .school-logo-wrap {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+    .school-logo-img {
+      width: 112px;
+      height: 112px;
+      object-fit: contain;
+      background: #000000;
+      border-radius: 50%;
+      padding: 6px;
+      border: 2px solid #facc15;
+      box-shadow: 0 6px 20px rgba(250, 204, 21, 0.35);
+    }
+    .game-badge-top {
+      display: inline-block;
+      background: linear-gradient(90deg, #dc2626, #b91c1c);
+      color: #fef08a;
+      font-weight: 800;
+      font-size: 0.76rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 4px 14px;
+      border-radius: 999px;
+      border: 1px solid #facc15;
+      margin-bottom: 8px;
+      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.5);
+    }
+    .game-logo-main {
+      margin: 0;
+      font-size: clamp(2rem, 4.8vw, 2.95rem);
+      font-weight: 900;
+      letter-spacing: 2px;
+      line-height: 1.05;
+      text-transform: uppercase;
+      background: linear-gradient(180deg, #fef08a 0%, #f59e0b 55%, #d97706 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 4px 0 #78350f) drop-shadow(0 0 20px rgba(245, 158, 11, 0.45));
+    }
+    .game-logo-sub {
+      margin: 4px 0 10px;
+      font-size: clamp(1.15rem, 2.8vw, 1.6rem);
+      font-weight: 800;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: #38bdf8;
+      text-shadow: 0 0 14px rgba(56, 189, 248, 0.6), 0 2px 0 #0c4a6e;
+    }
+    .mission-pills {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 7px;
+      margin: 8px 0 12px;
+    }
+    .mission-pill {
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid #475569;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      color: #e2e8f0;
+      font-weight: 600;
+    }
+
+    /* SELECTOR ALUMNE / MESTRE */
+    .role-selector {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin: 6px 0 10px;
+    }
+    .role-btn {
+      flex: 1;
+      max-width: 210px;
+      padding: 9px 14px;
+      border-radius: 12px;
+      border: 2px solid #475569;
+      background: #0f172a;
+      color: #94a3b8;
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .role-btn:hover {
+      border-color: #94a3b8;
+      color: #f8fafc;
+    }
+    .role-btn.active {
+      border-color: #facc15;
+      background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+      color: #fef08a;
+      box-shadow: 0 0 16px rgba(250, 204, 21, 0.35);
+    }
+
+    .card-start input {
+      width: 100%; padding: 11px 16px; font-size: 1.02rem; border-radius: 12px;
+      border: 2px solid #475569; background: #020617; color: white; margin: 4px 0 14px;
+      text-align: center; font-weight: bold; transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .card-start input:focus {
+      outline: none; border-color: #facc15;
+      box-shadow: 0 0 15px rgba(250, 204, 21, 0.35);
+    }
+    .btn-play-hero {
+      background: linear-gradient(180deg, #22c55e 0%, #15803d 100%);
+      color: white; border: 2px solid #86efac;
+      padding: 12px 26px; font-size: 1.08rem; font-weight: 900;
+      letter-spacing: 1px; text-transform: uppercase;
+      border-radius: 12px; cursor: pointer;
+      box-shadow: 0 6px 0 #14532d, 0 10px 25px rgba(34, 197, 94, 0.45);
+      transition: transform 0.12s, filter 0.15s;
+    }
+    .btn-play-hero:hover { transform: translateY(-2px); filter: brightness(1.08); }
+    .btn-play-hero:active { transform: translateY(3px); box-shadow: 0 2px 0 #14532d; }
+
+    .btn {
+      background: var(--accent); color: white; border: none; padding: 8px 15px;
+      font-size: 0.92rem; font-weight: bold; border-radius: 8px; cursor: pointer;
+      transition: transform 0.15s, filter 0.2s;
+    }
+    .btn:hover { transform: scale(1.03); filter: brightness(1.1); }
+    .btn-gold { background: var(--gold); color: #0f172a; }
+    .btn-green { background: var(--green); color: #0f172a; }
+    .btn-blue { background: var(--blue); color: white; }
+
+    /* PESTANYES RÀNQUING */
+    .rank-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .rank-tab-btn {
+      flex: 1;
+      padding: 9px 12px;
+      border-radius: 9px;
+      border: 2px solid #475569;
+      background: #0f172a;
+      color: #cbd5e1;
+      font-weight: bold;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+    .rank-tab-btn.active {
+      border-color: var(--gold);
+      background: #451a03;
+      color: #fef08a;
+    }
+
+    /* HUD SUPERIOR COMPACTE */
+    #hud {
+      flex: 0 0 auto;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      background: #020617; padding: 8px 16px; border-bottom: 2px solid #334155;
+      gap: 8px; z-index: 100;
+    }
+    .hud-group { display: flex; align-items: center; gap: 8px; }
+    .stat-badge {
+      background: var(--panel); padding: 5px 12px; border-radius: 8px;
+      border: 1px solid #475569; font-weight: bold; font-size: 0.9rem;
+    }
+
+    /* ZONA D'ESCENA ADAPTADA A PANTALLA COMPLETA */
+    #game-container {
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 8px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    #scene-wrapper {
+      position: relative;
+      height: 100%;
+      max-height: 100%;
+      aspect-ratio: 4 / 3;
+      max-width: 100%;
+      background: #000;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 2px solid #334155;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.7);
+    }
+    #scene-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    #scene-title {
+      position: absolute; top: 10px; left: 10px; background: rgba(15, 23, 42, 0.88);
+      padding: 5px 12px; border-radius: 8px; border: 1px solid var(--gold);
+      font-weight: bold; font-size: 0.95rem; z-index: 15;
+    }
+    #scene-banner {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      background: linear-gradient(transparent, rgba(2, 6, 23, 0.95));
+      padding: 18px 14px 8px; font-size: 0.88rem; color: #e2e8f0; z-index: 15;
+      pointer-events: none;
+    }
+
+    /* ZONES INTERACTIVES PETITES, INVISIBLES PERÒ AMB CURSOR DE MÀ I DIT */
+    .hotspot {
+      position: absolute;
+      cursor: pointer;
+      background: transparent;
+      z-index: 10;
+    }
+
+    /* OBJECTES QUE APAREIXEN SOLS A L'ESCENA (SENSE TEXT NI CAIXA) */
+    .world-item {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      background: transparent;
+      border: none;
+      padding: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 25;
+      font-size: 2.35rem;
+      line-height: 1;
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.9)) drop-shadow(0 0 6px rgba(250, 204, 21, 0.65));
+      transition: transform 0.15s ease, filter 0.15s ease;
+      animation: floatItem 1.8s ease-in-out infinite;
+    }
+    .world-item:hover {
+      transform: translate(-50%, -50%) scale(1.22);
+      filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.95)) drop-shadow(0 0 12px rgba(250, 204, 21, 0.95));
+    }
+
+    @keyframes floatItem {
+      0%, 100% { margin-top: 0px; }
+      50% { margin-top: -5px; }
+    }
+
+    /* ELF FUGAÇ ALEATORI AMB IMATGE PERSONALITZADA (elf.png) */
+    #sneaky-elf {
+      position: fixed;
+      width: 78px;
+      height: 78px;
+      cursor: pointer;
+      z-index: 700;
+      display: none;
+      filter: drop-shadow(0 6px 14px rgba(0,0,0,0.9));
+      transition: transform 0.15s ease;
+    }
+    #sneaky-elf:hover {
+      transform: scale(1.12);
+    }
+    #sneaky-elf img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      pointer-events: none;
+    }
+
+    /* INVENTARI COMPACTE INFERIOR EN DUES FILES (SENSE BARRA DE DESPLAÇAMENT) */
+    #inventory-bar {
+      flex: 0 0 auto;
+      width: 100%;
+      background: #020617;
+      padding: 6px 14px;
+      border-top: 2px solid #334155;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    #inv-items {
+      display: grid;
+      grid-template-rows: repeat(2, auto);
+      grid-auto-flow: column;
+      grid-auto-columns: max-content;
+      gap: 5px 8px;
+      min-height: 62px;
+      align-items: center;
+      flex: 1;
+    }
+    .inv-slot {
+      background: var(--panel); border: 2px solid #475569; border-radius: 7px;
+      padding: 3px 8px; cursor: pointer; display: flex; align-items: center; gap: 5px;
+      font-size: 0.8rem; white-space: nowrap; transition: all 0.15s;
+    }
+    .inv-slot.selected { border-color: var(--gold); background: #451a03; }
+
+    /* MODALS */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.88);
+      display: none; align-items: center; justify-content: center; z-index: 800; padding: 12px;
+    }
+    .modal-box {
+      background: var(--panel); border: 2px solid var(--gold); border-radius: 16px;
+      max-width: 780px; width: 100%; max-height: 92vh; overflow-y: auto;
+      padding: 20px; position: relative; z-index: 810;
+    }
+    .close-modal {
+      position: absolute; top: 12px; right: 14px; background: #475569; color: white;
+      border: none; border-radius: 50%; width: 32px; height: 32px; font-weight: bold; cursor: pointer;
+    }
+
+    /* CONFETI FINAL */
+    #confetti-canvas {
+      position: fixed; inset: 0; width: 100vw; height: 100vh;
+      pointer-events: none; z-index: 990; display: none;
+    }
+
+    /* MINIJOCS */
+    .puzzle-input {
+      background: #0f172a; border: 2px solid #475569; color: white;
+      padding: 7px 10px; border-radius: 8px; font-size: 0.95rem;
+    }
+    .color-eq-row {
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      background: #0f172a; padding: 10px 14px; border-radius: 10px; margin-bottom: 8px;
+      font-size: 1.5rem; font-weight: bold; border: 1px solid #334155;
+    }
+    .color-select {
+      background: #1e293b; border: 2px solid var(--gold); color: white;
+      padding: 4px 8px; border-radius: 8px; font-size: 1.35rem; cursor: pointer;
+    }
+    .mirror-box {
+      background: #f8fafc; color: #0f172a; padding: 14px; border-radius: 10px;
+      font-family: 'Courier New', monospace; font-size: 1.5rem; font-weight: bold;
+      letter-spacing: 4px; text-align: center; border: 3px solid #94a3b8;
+      margin: 12px 0; transition: transform 0.5s ease;
+    }
+    .mirror-flipped {
+      transform: scaleX(-1);
+    }
+
+    .grid-sliding-3x3 {
+      display: grid; grid-template-columns: repeat(3, 96px); gap: 4px;
+      justify-content: center; margin: 12px auto; background: #0f172a;
+      padding: 8px; border-radius: 12px; width: fit-content; border: 2px solid #475569;
+    }
+    .tile-img-btn {
+      width: 96px; height: 96px; padding: 0; border-radius: 6px; border: 1px solid #334155;
+      cursor: pointer; overflow: hidden; background: #1e293b;
+    }
+    .tile-empty { background: #020617; cursor: default; border: 1px dashed #334155; }
+
+    .pyramid-row { display: flex; justify-content: center; gap: 8px; margin-bottom: 6px; }
+    .pyr-cell {
+      width: 64px; height: 40px; text-align: center; font-weight: bold; font-size: 1rem;
+      border-radius: 8px; border: 2px solid #475569; background: #0f172a; color: #fbbf24;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .pyr-input { width: 64px; height: 40px; text-align: center; font-size: 1rem; font-weight: bold; border-radius: 8px; border: 2px solid #38bdf8; background: #1e293b; color: white; }
+
+    /* PLÀNOL HORITZONTAL AUTOAJUSTABLE */
+    .map-stage {
+      position: relative; width: 100%; max-width: min(640px, calc((92vh - 155px) * 4 / 3)); aspect-ratio: 4 / 3;
+      margin: 0 auto; overflow: hidden; border-radius: 12px;
+      border: 3px solid #475569; background: #e2e8f0;
+    }
+    .map-rotated-img {
+      position: absolute; top: 50%; left: 50%; width: 75%; height: 133.3333%;
+      object-fit: fill; transform: translate(-50%, -50%) rotate(-90deg); pointer-events: none;
+    }
+    .map-pin {
+      position: absolute; transform: translate(-50%, -50%);
+      background: rgba(15, 23, 42, 0.92); color: #fbbf24;
+      border: 2px solid #f59e0b; border-radius: 999px;
+      padding: 3px 8px; font-size: 0.74rem; font-weight: bold;
+      cursor: pointer; white-space: nowrap;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.65);
+      transition: transform 0.15s ease, background 0.15s ease; z-index: 15;
+    }
+    .map-pin:hover {
+      transform: translate(-50%, -50%) scale(1.15);
+      background: #f59e0b; color: #0f172a; z-index: 30;
+    }
+
+    /* TOAST */
+    #toast {
+      position: fixed; top: 58px; left: 50%; transform: translateX(-50%);
+      background: #0f172a; border: 2px solid var(--gold); color: white;
+      padding: 8px 20px; border-radius: 999px; font-weight: bold; font-size: 0.9rem;
+      z-index: 950; display: none; box-shadow: 0 8px 25px rgba(0,0,0,0.85);
+      text-align: center; max-width: 90%;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- PANTALLA INICIAL ESTIL VIDEOJOC -->
+  <div id="start-screen">
+    <canvas id="snow-canvas"></canvas>
+    <div class="card-start">
+      <div class="school-logo-wrap">
+        <img src="logo escola.png" alt="Logo 50 Anys Escola Arques" class="school-logo-img" />
+      </div>
+      <div class="game-badge-top">🎄 Edició Especial Nadal • Aventura Interactiva</div>
+      <h1 class="game-logo-main">SCAPE ARQUES</h1>
+      <div class="game-logo-sub">✨ Operació Nadal ✨</div>
+      
+      <p style="color:#cbd5e1; font-size:0.93rem; line-height:1.4; margin:0 0 8px;">
+        El Concert de Nadal al Gimnàs acaba d'acabar, però uns elfs entremaliats han tancat totes les sortides de l'escola! Exploreu cada racó, combineu objectes i desxifreu els enigmes per escapar abans que comencin les vacances.
+      </p>
+
+      <div class="mission-pills">
+        <span class="mission-pill">🔢 6 Dígits Secrets</span>
+        <span class="mission-pill">💳 Targeta 3D</span>
+        <span class="mission-pill">🧝‍♂️ Bonus Elf (+100 pts)</span>
+        <span class="mission-pill">⭐ 1.000 Punts Inicials</span>
+      </div>
+
+      <!-- SELECTOR DE ROL: ALUMNE O MESTRE -->
+      <div class="role-selector">
+        <button type="button" id="role-btn-alumne" class="role-btn active" onclick="selectRole('alumne')">🎒 Alumne/a</button>
+        <button type="button" id="role-btn-mestre" class="role-btn" onclick="selectRole('mestre')">🍎 Mestre/a</button>
+      </div>
+
+      <input type="text" id="team-name" placeholder="Escriviu el nom del vostre equip..." maxlength="32" />
+      
+      <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:12px; align-items:center;">
+        <button class="btn-play-hero" onclick="startGame()">▶ COMENÇAR MISSIÓ</button>
+        <button class="btn btn-blue" style="padding:11px 18px; font-size:0.96rem;" onclick="showLeaderboard()">🏆 Rànquings</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HUD SUPERIOR -->
+  <header id="hud">
+    <div class="hud-group">
+      <button class="btn btn-blue" onclick="openMap()">🗺️ Plànol de l'Escola</button>
+      <button class="btn btn-gold" onclick="openNotebook()">🔢 Llibreta (<span id="digits-found">0</span>/6)</button>
+    </div>
+    <div class="hud-group">
+      <div class="stat-badge">⏱️ <span id="timer-display">00:00</span></div>
+      <div class="stat-badge">⭐ <span id="score-display">1000</span> pts</div>
+      <button class="btn" onclick="askHint()">💡 Pista (-50)</button>
+    </div>
+  </header>
+
+  <!-- ESCENA PRINCIPAL -->
+  <main id="game-container">
+    <div id="scene-wrapper">
+      <img id="scene-img" src="gimnas.jpg" alt="Escena actual" />
+      <div id="scene-title">Gimnàs</div>
+      <div id="hotspots-layer"></div>
+      <div id="world-items-layer"></div>
+      <div id="scene-banner">Explora l'escena fent clic sobre els elements sospitosos.</div>
+    </div>
+  </main>
+
+  <!-- INVENTARI INFERIOR EN DUES FILES -->
+  <footer id="inventory-bar">
+    <div id="inv-items"></div>
+    <div style="display:flex; gap:8px; flex-shrink:0;">
+      <button class="btn btn-green" onclick="combineSelected()">🔧 Combinar (2)</button>
+      <button class="btn" style="background:#475569;" onclick="resetProgress()">🔄 Reiniciar</button>
+    </div>
+  </footer>
+
+  <!-- ELF SORPRESA AMB IMATGE PERSONALITZADA (elf.png) -->
+  <div id="sneaky-elf" onclick="catchElf()" title="Clica'm ràpid!">
+    <img id="sneaky-elf-img" src="elf.png" alt="Elf entremaliat" onerror="this.parentElement.innerHTML='<span style=\'font-size:3.4rem;\'>🧝‍♂️</span>'" />
+  </div>
+
+  <!-- CONFETI VICTÒRIA -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- MODAL GENÈRIC -->
+  <div class="modal-backdrop" id="modal-backdrop">
+    <div class="modal-box">
+      <button class="close-modal" onclick="closeModal()">✕</button>
+      <div id="modal-content"></div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast"></div>
+
+  <script>
+    // =========================================================
+    // URL DE GOOGLE APPS SCRIPT CONNECTADA:
+    // =========================================================
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwNHaed_WJ_sQ3dXSC44qSKy-D6axvsnGIuwD94__75WDFVCOeWloON3xKDmDJA_DWF/exec";
+
+    // Precàrrega de la imatge personalitzada de l'Elf per al Dodgeball
+    const elfSprite = new Image();
+    let elfSpriteLoaded = false;
+    elfSprite.onload = () => { elfSpriteLoaded = true; };
+    elfSprite.onerror = () => { elfSpriteLoaded = false; };
+    elfSprite.src = "elf.png";
+
+    // =========================================================
+    // 0. SINTETITZADOR D'EFECTES DE SO I MÚSICA FINAL (WEB AUDIO API)
+    // =========================================================
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, type, duration, startTimeOffset = 0, vol = 0.16) {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime + startTimeOffset;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(vol, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + duration);
+    }
+
+    function playSound(effect) {
+      try {
+        if (effect === "collect") {
+          playTone(587.33, "sine", 0.14, 0, 0.18);
+          playTone(880.00, "triangle", 0.25, 0.08, 0.18);
+        } else if (effect === "combine") {
+          playTone(523.25, "triangle", 0.16, 0, 0.18);
+          playTone(659.25, "triangle", 0.16, 0.09, 0.18);
+          playTone(783.99, "triangle", 0.16, 0.18, 0.18);
+          playTone(1046.50, "sine", 0.35, 0.27, 0.22);
+        } else if (effect === "elf") {
+          playTone(659.25, "sine", 0.12, 0, 0.2);
+          playTone(783.99, "sine", 0.12, 0.08, 0.2);
+          playTone(987.77, "sine", 0.12, 0.16, 0.2);
+          playTone(1318.51, "triangle", 0.35, 0.24, 0.22);
+        } else if (effect === "hit") {
+          playTone(320, "triangle", 0.1, 0, 0.15);
+          playTone(540, "sine", 0.14, 0.05, 0.15);
+        } else if (effect === "error") {
+          playTone(190, "sawtooth", 0.18, 0, 0.12);
+          playTone(150, "sawtooth", 0.22, 0.1, 0.12);
+        } else if (effect === "victory") {
+          const E5 = 659.25, G5 = 783.99, C5 = 523.25, D5 = 587.33, F5 = 698.46, C6 = 1046.50;
+          const notes = [
+            { f: E5, t: 0.00, d: 0.22 }, { f: E5, t: 0.24, d: 0.22 }, { f: E5, t: 0.48, d: 0.42 },
+            { f: E5, t: 0.96, d: 0.22 }, { f: E5, t: 1.20, d: 0.22 }, { f: E5, t: 1.44, d: 0.42 },
+            { f: E5, t: 1.92, d: 0.22 }, { f: G5, t: 2.16, d: 0.22 }, { f: C5, t: 2.40, d: 0.30 },
+            { f: D5, t: 2.72, d: 0.18 }, { f: E5, t: 2.92, d: 0.65 },
+            { f: F5, t: 3.65, d: 0.22 }, { f: F5, t: 3.89, d: 0.22 }, { f: F5, t: 4.13, d: 0.22 },
+            { f: F5, t: 4.37, d: 0.22 }, { f: E5, t: 4.61, d: 0.22 }, { f: E5, t: 4.85, d: 0.22 },
+            { f: G5, t: 5.09, d: 0.22 }, { f: G5, t: 5.33, d: 0.22 }, { f: F5, t: 5.57, d: 0.22 },
+            { f: D5, t: 5.81, d: 0.22 }, { f: C5, t: 6.05, d: 0.70 }, { f: C6, t: 6.10, d: 0.85 }
+          ];
+          notes.forEach(n => {
+            playTone(n.f, "triangle", n.d, n.t, 0.22);
+            playTone(n.f * 0.5, "sine", n.d, n.t, 0.14);
+          });
+        }
+      } catch (e) {}
+    }
+
+    // =========================================================
+    // ANIMACIÓ DE NEU A LA PORTADA I CONFETI AL FINAL
+    // =========================================================
+    function initStartSnow() {
+      const canvas = document.getElementById("snow-canvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      let w = canvas.width = window.innerWidth;
+      let h = canvas.height = window.innerHeight;
+      window.addEventListener("resize", () => {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      });
+      const flakes = Array.from({ length: 75 }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: 1.5 + Math.random() * 3.5,
+        vy: 0.6 + Math.random() * 1.4,
+        vx: -0.4 + Math.random() * 0.8
+      }));
+      function drawSnow() {
+        if (document.getElementById("start-screen").style.display === "none") return;
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = "rgba(255, 255, 255, 0.75)";
+        flakes.forEach(f => {
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fill();
+          f.y += f.vy;
+          f.x += f.vx;
+          if (f.y > h) { f.y = -5; f.x = Math.random() * w; }
+          if (f.x > w) f.x = 0;
+          if (f.x < 0) f.x = w;
+        });
+        requestAnimationFrame(drawSnow);
+      }
+      drawSnow();
+    }
+
+    function launchConfetti() {
+      const canvas = document.getElementById("confetti-canvas");
+      canvas.style.display = "block";
+      const ctx = canvas.getContext("2d");
+      let w = canvas.width = window.innerWidth;
+      let h = canvas.height = window.innerHeight;
+      const colors = ["#ef4444", "#f59e0b", "#10b981", "#3b82f6", "#a855f7", "#facc15", "#ec4899"];
+      const pieces = Array.from({ length: 180 }, () => ({
+        x: Math.random() * w,
+        y: -20 - Math.random() * h,
+        w: 8 + Math.random() * 8,
+        h: 5 + Math.random() * 6,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        vy: 2.5 + Math.random() * 4,
+        vx: -2 + Math.random() * 4,
+        rot: Math.random() * 360,
+        vrot: -6 + Math.random() * 12
+      }));
+      function drawConfetti() {
+        if (canvas.style.display === "none") return;
+        ctx.clearRect(0, 0, w, h);
+        pieces.forEach(p => {
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+          p.y += p.vy;
+          p.x += p.vx;
+          p.rot += p.vrot;
+          if (p.y > h + 20) {
+            p.y = -20;
+            p.x = Math.random() * w;
+          }
+        });
+        requestAnimationFrame(drawConfetti);
+      }
+      drawConfetti();
+    }
+
+    // =========================================================
+    // 1. OBJECTES, COMBINACIONS I ESTAT DE LA PARTIDA
+    // =========================================================
+    const STORAGE_KEY = "escape_arques_nadal_v12";
+    const RANKING_KEY = "escape_arques_nadal_ranking_v2";
+
+    const ITEMS_DB = {
+      imant: { id: "imant", name: "Imant potent", icon: "🧲" },
+      corda: { id: "corda", name: "Corda de xarxa", icon: "🪢" },
+      canya: { id: "canya", name: "Canya magnètica", icon: "🎣" },
+      lupa: { id: "lupa", name: "Lupa d'augment", icon: "🔍" },
+      flauta: { id: "flauta", name: "Flauta dolça", icon: "🪈" },
+      piles: { id: "piles", name: "Piles AA", icon: "🔋" },
+      llanterna_buida: { id: "llanterna_buida", name: "Llanterna (sense piles)", icon: "🔦" },
+      llanterna_uv: { id: "llanterna_uv", name: "Llanterna UV funcional", icon: "🟣" },
+      clau_petita: { id: "clau_petita", name: "Clau petita", icon: "🗝️" },
+      clau_ascensor: { id: "clau_ascensor", name: "Clau de l'Ascensor", icon: "🛗" },
+      mirall: { id: "mirall", name: "Mirall de mà", icon: "🪞" },
+      filament: { id: "filament", name: "Bobina Filament 3D", icon: "🧵" },
+      pendrive: { id: "pendrive", name: "Pen Drive USB", icon: "💾" },
+      pinces: { id: "pinces", name: "Pinces llargues", icon: "🥢" },
+      targeta3d: { id: "targeta3d", name: "Targeta d'Accés 3D", icon: "💳" }
+    };
+
+    const COMBINATIONS = [
+      { a: "imant", b: "corda", result: "canya", msg: "Has unit l'Imant i la Corda per fabricar una Canya magnètica!" },
+      { a: "llanterna_buida", b: "piles", result: "llanterna_uv", msg: "Has posat les Piles a la Llanterna! Ara emet llum ultraviolada (UV)." }
+    ];
+
+    let selectedRole = "alumne";
+
+    function selectRole(role) {
+      selectedRole = role;
+      document.getElementById("role-btn-alumne").classList.toggle("active", role === "alumne");
+      document.getElementById("role-btn-mestre").classList.toggle("active", role === "mestre");
+      const input = document.getElementById("team-name");
+      input.placeholder = role === "alumne"
+        ? "Escriviu el nom del vostre equip..."
+        : "Escriu el teu nom de mestre/a...";
+    }
+
+    let state = {
+      teamName: "",
+      role: "alumne",
+      started: false,
+      finished: false,
+      seconds: 0,
+      score: 1000,
+      currentRoom: "gimnas",
+      inventory: [],
+      selectedItems: [],
+      digits: { biblio: null, musica: null, menjador: null, olivera: null, tutoria: null, classe6: null },
+      flags: {},
+      spawnedItems: {}
+    };
+
+    let timerInterval = null;
+    let elfTimeout = null;
+    let elfHideTimeout = null;
+
+    function safeGetStorage(key) {
+      try { return localStorage.getItem(key); } catch (e) { return null; }
+    }
+    function safeSetStorage(key, val) {
+      try { localStorage.setItem(key, val); } catch (e) {}
+    }
+    function safeRemoveStorage(key) {
+      try { localStorage.removeItem(key); } catch (e) {}
+    }
+
+    function loadState() {
+      initStartSnow();
+      const saved = safeGetStorage(STORAGE_KEY);
+      if (saved) {
+        try {
+          state = JSON.parse(saved);
+          if (!state.spawnedItems) state.spawnedItems = {};
+          if (!state.role) state.role = "alumne";
+          if (state.started && !state.finished) {
+            document.getElementById("start-screen").style.display = "none";
+            startTimer();
+            scheduleElf();
+            renderRoom(state.currentRoom);
+            updateHUD();
+            renderInventory();
+          }
+        } catch (e) {}
+      }
+    }
+
+    function saveState() {
+      safeSetStorage(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function startGame() {
+      const nameInput = document.getElementById("team-name").value.trim();
+      if (!nameInput) {
+        showToast(selectedRole === "alumne"
+          ? "⚠️ Escriviu el nom de l'equip abans de començar!"
+          : "⚠️ Escriu el teu nom abans de començar!");
+        return;
+      }
+      getAudioCtx();
+      playSound("combine");
+      state = {
+        teamName: nameInput,
+        role: selectedRole,
+        started: true,
+        finished: false,
+        seconds: 0,
+        score: 1000,
+        currentRoom: "gimnas",
+        inventory: [],
+        selectedItems: [],
+        digits: { biblio: null, musica: null, menjador: null, olivera: null, tutoria: null, classe6: null },
+        flags: {},
+        spawnedItems: {}
+      };
+      saveState();
+      document.getElementById("start-screen").style.display = "none";
+      startTimer();
+      scheduleElf();
+      renderRoom("gimnas");
+      updateHUD();
+      renderInventory();
+    }
+
+    function resetProgress() {
+      if (confirm("Segur que voleu esborrar el progrés actual i tornar a començar?")) {
+        safeRemoveStorage(STORAGE_KEY);
+        location.reload();
+      }
+    }
+
+    function startTimer() {
+      clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        if (!state.finished) {
+          state.seconds++;
+          updateHUD();
+          if (state.seconds % 5 === 0) saveState();
+        }
+      }, 1000);
+    }
+
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function updateHUD() {
+      document.getElementById("timer-display").textContent = formatTime(state.seconds);
+      document.getElementById("score-display").textContent = state.score;
+      const count = Object.values(state.digits).filter(v => v !== null).length;
+      document.getElementById("digits-found").textContent = count;
+    }
+
+    // =========================================================
+    // 2. ELF FUGAÇ 100% ALEATORI EN POSICIÓ I VELOCITAT (+100 PTS)
+    // =========================================================
+    function scheduleElf() {
+      clearTimeout(elfTimeout);
+      const delay = (Math.floor(Math.random() * 20) + 25) * 1000;
+      elfTimeout = setTimeout(() => {
+        if (state.finished) return;
+        launchRandomElf();
+      }, delay);
+    }
+
+    function launchRandomElf() {
+      const elf = document.getElementById("sneaky-elf");
+      const side = Math.floor(Math.random() * 4);
+      const speed = (0.25 + Math.random() * 0.45).toFixed(2);
+      const visibleDuration = Math.floor(2400 + Math.random() * 2200);
+
+      elf.style.transition = "none";
+      elf.style.top = "auto";
+      elf.style.bottom = "auto";
+      elf.style.left = "auto";
+      elf.style.right = "auto";
+      elf.style.transform = "none";
+      elf.style.display = "block";
+
+      if (side === 0) {
+        const y = 15 + Math.floor(Math.random() * 65);
+        elf.style.top = y + "%";
+        elf.style.right = "-95px";
+        requestAnimationFrame(() => {
+          elf.style.transition = `right ${speed}s ease-out`;
+          elf.style.right = "18px";
+        });
+      } else if (side === 1) {
+        const y = 15 + Math.floor(Math.random() * 65);
+        elf.style.top = y + "%";
+        elf.style.left = "-95px";
+        requestAnimationFrame(() => {
+          elf.style.transition = `left ${speed}s ease-out`;
+          elf.style.left = "18px";
+        });
+      } else if (side === 2) {
+        const x = 15 + Math.floor(Math.random() * 70);
+        elf.style.left = x + "%";
+        elf.style.bottom = "-95px";
+        requestAnimationFrame(() => {
+          elf.style.transition = `bottom ${speed}s ease-out`;
+          elf.style.bottom = "80px";
+        });
+      } else {
+        const x = 15 + Math.floor(Math.random() * 70);
+        elf.style.left = x + "%";
+        elf.style.top = "-95px";
+        requestAnimationFrame(() => {
+          elf.style.transition = `top ${speed}s ease-out`;
+          elf.style.top = "58px";
+        });
+      }
+
+      clearTimeout(elfHideTimeout);
+      elfHideTimeout = setTimeout(() => {
+        elf.style.display = "none";
+        scheduleElf();
+      }, visibleDuration);
+    }
+
+    function catchElf() {
+      const elf = document.getElementById("sneaky-elf");
+      if (elf.style.display === "none") return;
+      clearTimeout(elfHideTimeout);
+      elf.style.display = "none";
+      playSound("elf");
+      state.score += 100;
+      updateHUD();
+      saveState();
+      showToast("🧝‍♂️ Has atrapat l'Elf entremaliat! +100 punts de bonificació!");
+      scheduleElf();
+    }
+
+    // =========================================================
+    // 3. OBJECTES SOLS A L'ESCENA (SENSE TEXT) I INVENTARI
+    // =========================================================
+    function spawnWorldItem(roomId, itemId, xPercent, yPercent) {
+      if (!state.spawnedItems[roomId]) state.spawnedItems[roomId] = [];
+      const exists = state.spawnedItems[roomId].some(o => o.itemId === itemId);
+      if (!exists && !hasItem(itemId)) {
+        state.spawnedItems[roomId].push({ itemId, x: xPercent, y: yPercent });
+        saveState();
+        if (state.currentRoom === roomId) renderWorldItems(roomId);
+      }
+    }
+
+    function collectWorldItem(roomId, itemId) {
+      if (state.spawnedItems[roomId]) {
+        state.spawnedItems[roomId] = state.spawnedItems[roomId].filter(o => o.itemId !== itemId);
+      }
+      playSound("collect");
+      addItem(itemId);
+      renderWorldItems(roomId);
+    }
+
+    function renderWorldItems(roomId) {
+      const layer = document.getElementById("world-items-layer");
+      layer.innerHTML = "";
+      const list = state.spawnedItems[roomId] || [];
+      list.forEach(obj => {
+        const meta = ITEMS_DB[obj.itemId];
+        if (!meta) return;
+        const el = document.createElement("div");
+        el.className = "world-item";
+        el.style.left = obj.x + "%";
+        el.style.top = obj.y + "%";
+        el.textContent = meta.icon;
+        el.onclick = () => collectWorldItem(roomId, obj.itemId);
+        layer.appendChild(el);
+      });
+    }
+
+    function addItem(itemId, silent = false) {
+      if (!state.inventory.includes(itemId)) {
+        state.inventory.push(itemId);
+        renderInventory();
+        saveState();
+        if (!silent) {
+          showToast(`🎒 Guardat a l'inventari: ${ITEMS_DB[itemId].icon} ${ITEMS_DB[itemId].name}`);
+        }
+      }
+    }
+
+    function removeItem(itemId) {
+      state.inventory = state.inventory.filter(id => id !== itemId);
+      state.selectedItems = state.selectedItems.filter(id => id !== itemId);
+      renderInventory();
+      saveState();
+    }
+
+    function hasItem(itemId) {
+      return state.inventory.includes(itemId);
+    }
+
+    function isSelected(itemId) {
+      return state.selectedItems.includes(itemId);
+    }
+
+    function toggleSelectItem(itemId) {
+      if (state.selectedItems.includes(itemId)) {
+        state.selectedItems = state.selectedItems.filter(id => id !== itemId);
+      } else {
+        if (state.selectedItems.length >= 2) state.selectedItems.shift();
+        state.selectedItems.push(itemId);
+      }
+      renderInventory();
+    }
+
+    function combineSelected() {
+      if (state.selectedItems.length !== 2) {
+        playSound("error");
+        showToast("⚠️ Selecciona exactament 2 objectes de l'inventari per combinar-los.");
+        return;
+      }
+      const [x, y] = state.selectedItems;
+      const combo = COMBINATIONS.find(c => (c.a === x && c.b === y) || (c.a === y && c.b === x));
+      if (combo) {
+        playSound("combine");
+        removeItem(x);
+        removeItem(y);
+        addItem(combo.result, true);
+        showToast(`✨ ${combo.msg}`);
+      } else {
+        playSound("error");
+        showToast("❌ Aquests dos objectes no encaixen entre si.");
+      }
+    }
+
+    function renderInventory() {
+      const container = document.getElementById("inv-items");
+      if (state.inventory.length === 0) {
+        container.innerHTML = "<span style='color:#94a3b8; font-size:0.86rem; grid-row: span 2;'>Inventari buit. Investiga els racons de l'escola!</span>";
+        return;
+      }
+      container.innerHTML = state.inventory.map(id => {
+        const item = ITEMS_DB[id];
+        const selClass = state.selectedItems.includes(id) ? "selected" : "";
+        return `<div class="inv-slot ${selClass}" onclick="toggleSelectItem('${id}')">
+          <span>${item.icon}</span><span>${item.name}</span>
+        </div>`;
+      }).join("");
+    }
+
+    // =========================================================
+    // 4. DEFINICIÓ DELS 18 ESPAIS AMB HOTSPOTS PETITS I PRECISOS
+    // =========================================================
+    const ROOMS = {
+      gimnas: {
+        title: "🎭 Gimnàs (Punt de Partida)",
+        img: "gimnas.jpg",
+        banner: "El Concert de Nadal s'ha acabat i algú ha tancat l'escola! Llegeix el cartell central de l'escenari i revisa el carro negre de so.",
+        hint: "Fixa't bé a la part baixa de la taula/carro negre de so a l'esquerra de la imatge: hi ha un imant enganxat al metall fosc!",
+        hotspots: [
+          {
+            top: 47, left: 42, width: 14, height: 11,
+            action: () => openModal(`
+              <h2 style="color:var(--gold); margin-top:0;">📜 Nota a l'escenari del Concert</h2>
+              <p>"Benvolguts exploradors: els elfs han activat el tancament automàtic de l'escola. Per sortir, aneu al <strong>Vestíbul</strong> i obriu la caixa forta de la Clau Mestra amb el <strong>codi de 6 dígits</strong> i la <strong>Targeta d'Accés 3D</strong>."</p>
+              <p style="color:#93c5fd;">💡 Consell: Recolliu objectes pel Gimnàs i obriu el <strong>Plànol de l'Escola</strong> per explorar la resta d'espais.</p>
+            `)
+          },
+          {
+            top: 64, left: 8, width: 6, height: 8,
+            action: () => {
+              if (!state.flags.imant_agafat) {
+                state.flags.imant_agafat = true;
+                spawnWorldItem("gimnas", "imant", 14, 65);
+                showToast("🧲 Alguna cosa metàl·lica s'ha desprès del carro! Clica-la per agafar-la.");
+              } else {
+                showToast("Ja has inspeccionat aquest carro de so.");
+              }
+            }
+          }
+        ]
+      },
+
+      pingpong: {
+        title: "🏓 Zona de Ping-Pong",
+        img: "pingpong.jpg",
+        banner: "Les taules blaves de ping-pong estan plegades al pati exterior.",
+        hint: "Mira la xarxa blanca que penja d'una de les taules blaves: en pots deslligar una corda resistent.",
+        hotspots: [
+          {
+            top: 52, left: 43, width: 11, height: 10,
+            action: () => {
+              if (!state.flags.corda_agafada) {
+                state.flags.corda_agafada = true;
+                spawnWorldItem("pingpong", "corda", 48, 56);
+                showToast("🪢 Has deslligat una corda de la xarxa! Clica-la per agafar-la.");
+              } else {
+                showToast("Ja has inspeccionat les taules de ping-pong.");
+              }
+            }
+          }
+        ]
+      },
+
+      parc_infantil: {
+        title: "🛝 Parc Infantil",
+        img: "pati infantil.jpg",
+        banner: "Un tobogan i un tub negre gruixut al pati dels petits. Alguna cosa metàl·lica brilla al fons del tub...",
+        hint: "Combina l'Imant + la Corda a l'inventari per fer una Canya magnètica, selecciona-la i clica el tub negre.",
+        hotspots: [
+          {
+            top: 49, left: 71, width: 11, height: 14,
+            action: () => {
+              if (state.flags.lupa_agafada) {
+                showToast("El tub ja està buit.");
+              } else if (isSelected("canya")) {
+                state.flags.lupa_agafada = true;
+                spawnWorldItem("parc_infantil", "lupa", 74, 58);
+                showToast("🎣 Clinc! Has pescat un objecte del fons del tub! Clica'l per recollir-lo.");
+              } else {
+                showToast("🔍 Hi ha un objecte metàl·lic al fons del tub negre, però no hi arribes amb la mà!");
+              }
+            }
+          }
+        ]
+      },
+
+      biblioteca: {
+        title: "📚 Biblioteca",
+        img: "biblioteca.jpg",
+        banner: "Silenci i llibres per tot arreu. A la prestatgeria de la dreta hi ha un llibre antic amb lletra minúscula.",
+        hint: "Selecciona la Lupa d'augment (pescada al Parc Infantil) i fes clic sobre els llibres del prestatge de la dreta.",
+        hotspots: [
+          {
+            top: 42, left: 74, width: 11, height: 15,
+            action: () => {
+              if (state.digits.biblio !== null) {
+                showToast(`Ja has resolt la Biblioteca! El 1r dígit és el ${state.digits.biblio}.`);
+              } else if (isSelected("lupa")) {
+                openBiblioChallenge();
+              } else {
+                showToast("📖 El text del Llibre dels Nadals és tan diminut que és il·legible a simple vista. Necessites una lupa!");
+              }
+            }
+          }
+        ]
+      },
+
+      picnic: {
+        title: "🧺 Zona Pícnic",
+        img: "zona pícnic.jpg",
+        banner: "Algú ha esmorzat aquí i ha deixat un munt de residus escampats sobre les taules!",
+        hint: "Clica sobre una de les taules de pícnic per iniciar el repte de reciclatge: classifica cada residu al contenidor Blau, Groc, Marró o Gris.",
+        hotspots: [
+          {
+            top: 61, left: 32, width: 18, height: 14,
+            action: () => {
+              if (state.flags.flauta_agafada) {
+                showToast("La zona de pícnic ja està neta!");
+              } else {
+                openRecyclingGame();
+              }
+            }
+          }
+        ]
+      },
+
+      musica: {
+        title: "🎵 Aula de Música",
+        img: "aula música.jpg",
+        banner: "El teclat Roland i el mural verd de les figures musicals presideixen l'aula.",
+        hint: "Selecciona la Flauta dolça (aconseguida a la Zona Pícnic) i clica sobre el teclat per desbloquejar la partitura.",
+        hotspots: [
+          {
+            top: 56, left: 41, width: 14, height: 12,
+            action: () => {
+              if (state.digits.musica !== null) {
+                showToast(`Ja has resolt l'Aula de Música! El 2n dígit és el ${state.digits.musica}.`);
+              } else if (isSelected("flauta")) {
+                openMusicChallenge();
+              } else {
+                showToast("🎹 El teclat té un sensor acústic bloquejat: demana tocar una nota amb un instrument de vent!");
+              }
+            }
+          }
+        ]
+      },
+
+      pista: {
+        title: "⚽ Pista Poliesportiva",
+        img: "pista poliesportiva.jpg",
+        banner: "Uns elfs entremaliats estan saltant davant la porteria vermella amb unes piles robades!",
+        hint: "Clica directament sobre la porteria vermella del fons per jugar al minijoc de Dodgeball i tocar els elfs amb pilotes.",
+        hotspots: [
+          {
+            top: 52, left: 63, width: 14, height: 13,
+            action: () => {
+              if (state.flags.piles_agafades) {
+                showToast("Ja has espantat els elfs de la pista!");
+              } else {
+                openDodgeballGame();
+              }
+            }
+          }
+        ]
+      },
+
+      psicomotricitat: {
+        title: "🤸 Sala de Psicomotricitat",
+        img: "psicomotricitat.jpg",
+        banner: "Mòduls d'escuma i cons de colors per tota la sala. Al cistell dels cons hi ha una caixa amb un cadenat de colors.",
+        hint: "Clica sobre els cons de colors de l'esquerra per resoldre les equacions de mescla de colors primaris i aconseguir la llanterna.",
+        hotspots: [
+          {
+            top: 63, left: 21, width: 11, height: 13,
+            action: () => {
+              if (state.flags.psico_recollit) {
+                showToast("Ja has resolt el cadenat de colors de Psicomotricitat!");
+              } else {
+                openColorMixChallenge();
+              }
+            }
+          }
+        ]
+      },
+
+      menjador: {
+        title: "🍽️ Menjador",
+        img: "menjador.jpg",
+        banner: "Al fons de la sala hi ha el cartell taronja de \"BON PROFIT!\", però sembla que té tinta invisible...",
+        hint: "Combina la Llanterna + les Piles AA a l'inventari per crear la Llanterna UV, selecciona-la i clica el cartell taronja \"BON PROFIT!\" del fons.",
+        hotspots: [
+          {
+            top: 15, left: 42, width: 10, height: 8,
+            action: () => {
+              if (state.digits.menjador !== null) {
+                showToast(`Ja has resolt el Menjador! El 3r dígit és el ${state.digits.menjador}.`);
+              } else if (isSelected("llanterna_uv")) {
+                openMenjadorChallenge();
+              } else {
+                showToast("🔦 Sota la llum normal només posa \"BON PROFIT!\", però es veu brillantor de tinta invisible. Necessites llum UV!");
+              }
+            }
+          }
+        ]
+      },
+
+      paticontes: {
+        title: "📖 Paticontes i Escales",
+        img: "paticontes.jpg",
+        banner: "Vols pujar les escales del fons, però els elfs hi han muntat una barricada de taules i cadires! Només es pot pujar amb l'ascensor.",
+        hint: "Clica sobre el mural rodó rosa de Paticontes per resoldre el puzle lliscant d'imatge 3×3 i aconseguir les claus.",
+        hotspots: [
+          {
+            top: 38, left: 62, width: 13, height: 18,
+            action: () => showToast("🚧 Les escales estan totalment bloquejades per una barricada de taules i cadires! Hauràs d'obrir l'ascensor.")
+          },
+          {
+            top: 46, left: 31, width: 11, height: 12,
+            action: () => {
+              if (state.flags.ascensor_obert) {
+                showToast("Ja has completat el puzle de Paticontes! L'ascensor del Plànol ja està desbloquejat.");
+              } else {
+                openSlidingPuzzle();
+              }
+            }
+          }
+        ]
+      },
+
+      consergeria: {
+        title: "🔑 Consergeria",
+        img: "consergeria.jpg",
+        banner: "L'armari gris metàl·lic del fons està tancat amb un pany petit.",
+        hint: "Selecciona la Clau petita (aconseguida al puzle de Paticontes) i clica sobre el pany de l'armari gris del fons.",
+        hotspots: [
+          {
+            top: 43, left: 55, width: 10, height: 16,
+            action: () => {
+              if (state.flags.consergeria_oberta) {
+                showToast("L'armari gris ja és obert.");
+              } else if (isSelected("clau_petita")) {
+                state.flags.consergeria_oberta = true;
+                spawnWorldItem("consergeria", "mirall", 54, 48);
+                spawnWorldItem("consergeria", "filament", 66, 54);
+                showToast("🔓 Armari obert! Recull els objectes de dins.");
+              } else {
+                showToast("🔒 L'armari gris metàl·lic està tancat amb clau.");
+              }
+            }
+          }
+        ]
+      },
+
+      olivera: {
+        title: "🌳 Pati de l'Olivera",
+        img: "olivera.jpg",
+        banner: "El porxo fa ombra sobre la base de l'olivera, on hi ha un sensor solar gravat al tronc.",
+        hint: "Selecciona el Mirall de mà (trobat a Consergeria) i clica el tronc de l'olivera per orientar el raig de sol amb angles de reflexió.",
+        hotspots: [
+          {
+            top: 44, left: 43, width: 11, height: 18,
+            action: () => {
+              if (state.digits.olivera !== null) {
+                showToast(`Ja has resolt l'Olivera! El 4t dígit és el ${state.digits.olivera}.`);
+              } else if (isSelected("mirall")) {
+                openMirrorPuzzle();
+              } else {
+                showToast("☀️ El sensor del tronc està a l'ombra! Necessites un mirall per desviar la llum del sol cap aquí.");
+              }
+            }
+          }
+        ]
+      },
+
+      sala_mestres: {
+        title: "☕ Sala de Mestres",
+        img: "sala mestres.jpg",
+        banner: "Sobre la taula hi ha un diari obert amb un missatge xifrat amb símbols i escrit a l'inrevés!",
+        hint: "Selecciona el Mirall de mà (trobat a Consergeria) i clica sobre el diari de la taula central per descodificar el missatge i llegir-lo amb el mirall.",
+        hotspots: [
+          {
+            top: 56, left: 46, width: 13, height: 11,
+            action: () => {
+              if (state.flags.pendrive_agafat) {
+                showToast("Ja has descodificat el missatge del diari!");
+              } else if (isSelected("mirall")) {
+                openNewspaperSecretChallenge();
+              } else {
+                showToast("📰 Al diari de sobre la taula hi ha un missatge amb símbols escrit al revés! Necessites el Mirall de mà per poder-lo llegir.");
+              }
+            }
+          }
+        ]
+      },
+
+      passadis_sup: {
+        title: "🤖 Passadís Superior (Pis 1)",
+        img: "passadís superior.jpg",
+        banner: "Al panell dels Blue-Bots, al costat del mural de la Mafalda, hi ha unes pinces llargues atrapades.",
+        hint: "Clica sobre el panell dels Blue-Bots (a la paret esquerra, prop de la Mafalda) per programar-lo i alliberar les Pinces llargues.",
+        hotspots: [
+          {
+            top: 38, left: 22, width: 15, height: 18,
+            action: () => {
+              if (state.flags.pinces_agafades) {
+                showToast("Ja has programat el Blue-Bot!");
+              } else {
+                openBlueBotGame();
+              }
+            }
+          }
+        ]
+      },
+
+      tutoria_sup: {
+        title: "📐 Tutoria Superior (Pis 1)",
+        img: "tutoria superior.jpg",
+        banner: "La fotocopiadora del fons té un full encallat al mecanisme intern i al costat hi ha les caixes de colors Alpino.",
+        hint: "Selecciona les Pinces llargues (del Passadís Superior) i clica sobre la fotocopiadora del fons per treure el full del repte de fraccions.",
+        hotspots: [
+          {
+            top: 46, left: 48, width: 10, height: 12,
+            action: () => {
+              if (state.digits.tutoria !== null) {
+                showToast(`Ja has resolt la Tutoria Superior! El 5è dígit és el ${state.digits.tutoria}.`);
+              } else if (isSelected("pinces")) {
+                openFractionsChallenge();
+              } else {
+                showToast("🖨️ Hi ha un paper encallat ben endins de la fotocopiadora! No hi caben els dits, necessites unes pinces llargues.");
+              }
+            }
+          }
+        ]
+      },
+
+      classe_sup: {
+        title: "🧮 Classe de 6è (Pis 1)",
+        img: "classe superior.jpg",
+        banner: "L'armari lila de sota el mapa d'Europa té un port USB parpellejant.",
+        hint: "Selecciona el Pen Drive USB (de la Sala de Mestres) i clica l'armari lila per desbloquejar la piràmide de nombres enters.",
+        hotspots: [
+          {
+            top: 61, left: 60, width: 13, height: 13,
+            action: () => {
+              if (state.digits.classe6 !== null) {
+                showToast(`Ja has resolt la Classe de 6è! El 6è dígit és el ${state.digits.classe6}.`);
+              } else if (isSelected("pendrive")) {
+                openPyramidChallenge();
+              } else {
+                showToast("💻 L'armari lila demana connectar un Pen Drive USB per carregar el repte matemàtic.");
+              }
+            }
+          }
+        ]
+      },
+
+      robotica: {
+        title: "🖨️ Aula 3D i Robòtica",
+        img: "robotica.jpg",
+        banner: "La impressora 3D blanca de l'esquerra està a punt, però li falta el filament i el fitxer del Pen Drive.",
+        hint: "Selecciona el Pen Drive USB o la Bobina de Filament 3D (has de tenir tots dos a l'inventari) i clica la impressora 3D de l'esquerra.",
+        hotspots: [
+          {
+            top: 42, left: 18, width: 11, height: 14,
+            action: () => {
+              if (state.flags.targeta_impresa) {
+                showToast("Ja has imprès la Targeta d'Accés 3D!");
+              } else if (hasItem("pendrive") && hasItem("filament") && (isSelected("pendrive") || isSelected("filament"))) {
+                state.flags.targeta_impresa = true;
+                spawnWorldItem("robotica", "targeta3d", 24, 52);
+                showToast("🖨️ Bzzzz! S'ha imprès un objecte a la safata! Clica'l per recollir-lo.");
+              } else {
+                showToast("⚠️ Per imprimir la Targeta d'Accés 3D necessites tenir a l'inventari el Pen Drive USB i la Bobina de Filament 3D, i seleccionar-ne un!");
+              }
+            }
+          }
+        ]
+      },
+
+      vestibul: {
+        title: "🚪 Vestíbul (Sortida Principal)",
+        img: "vestibul.jpg",
+        banner: "Al costat dels gegants i el cor vermell hi ha el panell de seguretat central de l'escola!",
+        hint: "Necessites tenir la Targeta d'Accés 3D (feta a Robòtica) i els 6 dígits secrets anotats a la Llibreta. Clica el panell de la paret dreta!",
+        hotspots: [
+          {
+            top: 43, left: 76, width: 9, height: 12,
+            action: () => openFinalSafe()
+          }
+        ]
+      }
+    };
+
+    function renderRoom(roomId) {
+      const room = ROOMS[roomId];
+      if (!room) return;
+      state.currentRoom = roomId;
+      saveState();
+
+      document.getElementById("scene-img").src = room.img;
+      document.getElementById("scene-title").textContent = room.title;
+      document.getElementById("scene-banner").textContent = room.banner;
+
+      const layer = document.getElementById("hotspots-layer");
+      layer.innerHTML = "";
+      room.hotspots.forEach((hs) => {
+        const div = document.createElement("div");
+        div.className = "hotspot";
+        div.style.top = hs.top + "%";
+        div.style.left = hs.left + "%";
+        div.style.width = hs.width + "%";
+        div.style.height = hs.height + "%";
+        div.onclick = hs.action;
+        layer.appendChild(div);
+      });
+
+      renderWorldItems(roomId);
+    }
+
+    function askHint() {
+      const room = ROOMS[state.currentRoom];
+      if (!room) return;
+      if (confirm("Vols demanar una pista per a aquesta sala? Et restarà 50 punts de la puntuació final.")) {
+        state.score = Math.max(0, state.score - 50);
+        updateHUD();
+        saveState();
+        openModal(`
+          <h2 style="color:var(--gold); margin-top:0;">💡 Pista de la sala</h2>
+          <p style="font-size:1.05rem; line-height:1.5;">${room.hint}</p>
+        `);
+      }
+    }
+
+    // =========================================================
+    // 5. MINIJOCS I REPTES CURRICULARS
+    // =========================================================
+
+    // A) BIBLIOTECA: Llengua Catalana (Accentuació) -> 1r Dígit: 4
+    function openBiblioChallenge() {
+      openModal(`
+        <h2 style="color:var(--gold); margin-top:0;">📖 El Llibre dels Nadals (Llengua Catalana)</h2>
+        <p>Amb la lupa llegeixes aquest fragment: <em>"La <strong>cançó</strong> del <strong>pessebre</strong> sona amb <strong>música</strong> d'<strong>hivern</strong>."</em></p>
+        <p>Classifica cada paraula marcada per obrir el cadenat:</p>
+        <div style="display:grid; gap:8px; margin:12px 0;">
+          <div>1. <strong>cançó</strong>: <select id="b1" class="puzzle-input"><option value="">-- Tria --</option><option value="aguda">Aguda</option><option value="plana">Plana</option><option value="esdruixola">Esdrúixola</option></select></div>
+          <div>2. <strong>pessebre</strong>: <select id="b2" class="puzzle-input"><option value="">-- Tria --</option><option value="aguda">Aguda</option><option value="plana">Plana</option><option value="esdruixola">Esdrúixola</option></select></div>
+          <div>3. <strong>música</strong>: <select id="b3" class="puzzle-input"><option value="">-- Tria --</option><option value="aguda">Aguda</option><option value="plana">Plana</option><option value="esdruixola">Esdrúixola</option></select></div>
+          <div>4. <strong>hivern</strong>: <select id="b4" class="puzzle-input"><option value="">-- Tria --</option><option value="aguda">Aguda</option><option value="plana">Plana</option><option value="esdruixola">Esdrúixola</option></select></div>
+        </div>
+        <button class="btn btn-green" onclick="checkBiblio()">Comprovar</button>
+      `);
+    }
+    function checkBiblio() {
+      if (document.getElementById("b1").value === "aguda" &&
+          document.getElementById("b2").value === "plana" &&
+          document.getElementById("b3").value === "esdruixola" &&
+          document.getElementById("b4").value === "aguda") {
+        state.digits.biblio = 4;
+        updateHUD(); saveState(); closeModal();
+        showToast("🎉 Correcte! Has descobert el 1r dígit secret: 4");
+      } else {
+        showToast("❌ Revisa la síl·laba tònica de cada paraula!");
+      }
+    }
+
+    // B) ZONA PÍCNIC: Minijoc de Reciclatge -> Apareix Flauta dolça sola a l'escena
+    function openRecyclingGame() {
+      const waste = [
+        { name: "📰 Diari vell", bin: "blau" },
+        { name: "🧴 Ampolla d'aigua", bin: "groc" },
+        { name: "🍌 Pell de plàtan", bin: "marro" },
+        { name: "🧻 Tovalló brut d'oli", bin: "gris" },
+        { name: "🥫 Llauna de refresc", bin: "groc" },
+        { name: "📦 Caixa de cartró", bin: "blau" }
+      ];
+      const rows = waste.map((w, i) => `
+        <div style="display:flex; justify-content:space-between; align-items:center; background:#0f172a; padding:6px 12px; border-radius:8px; margin-bottom:6px;">
+          <span>${w.name}</span>
+          <select id="rec_${i}" class="puzzle-input" style="padding:4px 8px;">
+            <option value="">Contenidor...</option>
+            <option value="blau">🔵 Blau (Paper/Cartró)</option>
+            <option value="groc">🟡 Groc (Plàstic/Envasos)</option>
+            <option value="marro">🟤 Marró (Orgànic)</option>
+            <option value="gris">⚫ Gris (Rebuig)</option>
+          </select>
+        </div>
+      `).join("");
+      openModal(`
+        <h2 style="color:var(--gold); margin-top:0;">♻️ Operació Neteja a la Zona Pícnic</h2>
+        <p>Classifica correctament aquests 6 residus que han deixat després d'esmorzar:</p>
+        ${rows}
+        <button class="btn btn-green" style="margin-top:8px;" onclick="checkRecycling()">Reciclar-ho tot</button>
+      `);
+    }
+    function checkRecycling() {
+      const expected = ["blau", "groc", "marro", "gris", "groc", "blau"];
+      const ok = expected.every((val, i) => document.getElementById(`rec_${i}`).value === val);
+      if (ok) {
+        state.flags.flauta_agafada = true;
+        spawnWorldItem("picnic", "flauta", 42, 68);
+        closeModal();
+        showToast("🌟 Zona Pícnic neta! Mira què ha aparegut sota el banc!");
+      } else {
+        showToast("❌ Algun residu no va a aquest contenidor. Torna-ho a revisar!");
+      }
+    }
+
+    // C) AULA DE MÚSICA: Figures musicals -> 2n Dígit: 9
+    function openMusicChallenge() {
+      openModal(`
+        <h2 style="color:var(--gold); margin-top:0;">🎵 Partitura Nadalenca (Música i Mates)</h2>
+        <p>En tocar la <strong>Flauta dolça</strong>, la pantalla del teclat mostra un compàs incomplet.</p>
+        <p>Mirant el mural de la paret: <strong>1 rodona (4 temps) + 2 blanques (2 temps cadascuna) + 1 negra (1 temps)</strong>.</p>
+        <p>Quants temps sumen en total aquestes 4 figures?</p>
+        <input type="number" id="mus-ans" class="puzzle-input" placeholder="Total de temps..." />
+        <button class="btn btn-green" onclick="checkMusic()">Desbloquejar</button>
+      `);
+    }
+    function checkMusic() {
+      if (Number(document.getElementById("mus-ans").value) === 9) {
+        state.digits.musica = 9;
+        updateHUD(); saveState(); closeModal();
+        showToast("🎶 Exacte (4 + 2 + 2 + 1 = 9)! Has aconseguit el 2n dígit: 9");
+      } else {
+        showToast("❌ Torna a sumar els temps de cada figura musical!");
+      }
+    }
+
+    // D) PISTA POLIESPORTIVA: Minijoc Dodgeball 2D lliure amb la teva imatge elf.png
+    let dodgeInterval = null;
+    function openDodgeballGame() {
+      openModal(`
+        <h2 style="color:var(--gold); margin-top:0;">⚽ Dodgeball Nadalenc contra els Elfs!</h2>
+        <p>Toca <strong>7 elfs</strong> llançant pilotes (fes clic sobre els elfs mentre es mouen per tota la pista) abans de 20 segons!</p>
+        <div style="display:flex; justify-content:space-between; font-weight:bold; margin-bottom:6px;">
+          <span>🎯 Elfs tocats: <span id="db-hits">0</span> / 7</span>
+          <span>⏱️ Temps: <span id="db-time">20</span>s</span>
+        </div>
+        <canvas id="db-canvas" width="560" height="270" style="width:100%; background:#1e3a8a; border-radius:10px; border:2px solid #60a5fa; cursor:crosshair;"></canvas>
+      `);
+
+      const canvas = document.getElementById("db-canvas");
+      const ctx = canvas.getContext("2d");
+      let hits = 0;
+      let timeLeft = 20;
+
+      function randomVelocity() {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 2.6 + Math.random() * 2.2;
+        return { vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed };
+      }
+
+      let elves = [
+        { x: 90, y: 70, ...randomVelocity(), r: 28 },
+        { x: 440, y: 120, ...randomVelocity(), r: 28 },
+        { x: 260, y: 210, ...randomVelocity(), r: 28 }
+      ];
+      let balls = [];
+
+      canvas.onclick = (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const scaleX = canvas.width / rect.width;
+        const scaleY = canvas.height / rect.height;
+        const mx = (e.clientX - rect.left) * scaleX;
+        const my = (e.clientY - rect.top) * scaleY;
+
+        balls.push({ x: mx, y: my, ttl: 12 });
+        elves.forEach(elf => {
+          const dist = Math.hypot(mx - elf.x, my - elf.y);
+          if (dist <= elf.r + 12) {
+            hits++;
+            playSound("hit");
+            document.getElementById("db-hits").textContent = hits;
+            elf.x = 45 + Math.random() * (canvas.width - 90);
+            elf.y = 45 + Math.random() * (canvas.height - 90);
+            const vel = randomVelocity();
+            elf.vx = vel.vx;
+            elf.vy = vel.vy;
+          }
+        });
+
+        if (hits >= 7) {
+          clearInterval(dodgeInterval);
+          state.flags.piles_agafades = true;
+          spawnWorldItem("pista", "piles", 66, 62);
+          closeModal();
+          showToast("🏆 Brutal! Els elfs han fugit i han deixat caure una cosa a la pista!");
+        }
+      };
+
+      clearInterval(dodgeInterval);
+      let tick = 0;
+      dodgeInterval = setInterval(() => {
+        if (!document.getElementById("db-canvas")) { clearInterval(dodgeInterval); return; }
+        tick++;
+
+        if (tick % 45 === 0) {
+          elves.forEach(elf => {
+            const vel = randomVelocity();
+            elf.vx = vel.vx;
+            elf.vy = vel.vy;
+          });
+        }
+
+        if (tick % 30 === 0) {
+          timeLeft--;
+          document.getElementById("db-time").textContent = timeLeft;
+          if (timeLeft <= 0) {
+            clearInterval(dodgeInterval);
+            showToast("⏰ S'ha acabat el temps! Torna-ho a intentar clicant la porteria.");
+            closeModal();
+          }
+        }
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.strokeStyle = "rgba(255,255,255,0.25)";
+        ctx.strokeRect(20, 20, canvas.width - 40, canvas.height - 40);
+        ctx.beginPath();
+        ctx.moveTo(canvas.width / 2, 20);
+        ctx.lineTo(canvas.width / 2, canvas.height - 20);
+        ctx.stroke();
+
+        elves.forEach(elf => {
+          elf.x += elf.vx;
+          elf.y += elf.vy;
+          if (elf.x < 36) { elf.x = 36; elf.vx *= -1; }
+          if (elf.x > canvas.width - 36) { elf.x = canvas.width - 36; elf.vx *= -1; }
+          if (elf.y < 36) { elf.y = 36; elf.vy *= -1; }
+          if (elf.y > canvas.height - 36) { elf.y = canvas.height - 36; elf.vy *= -1; }
+
+          if (elfSpriteLoaded) {
+            ctx.drawImage(elfSprite, elf.x - 28, elf.y - 28, 56, 56);
+          } else {
+            ctx.font = "34px serif";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText("🧝‍♂️", elf.x, elf.y);
+          }
+        });
+
+        balls.forEach(b => {
+          ctx.font = "24px serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText("🏀", b.x, b.y);
+          b.ttl--;
+        });
+        balls = balls.filter(b => b.ttl > 0);
+      }, 33);
+    }
+
+    // E) PSICOMOTRICITAT: Equacions de Mescla de Colors -> Apareix Llanterna sola a l'escena
+    function openColorMixChallenge() {
+      const colorOptions = `
+        <option value="">❓</option>
+        <option value="groc">🟡</option>
+        <option value="blau">🔵</option>
+        <option value="vermell">🔴</option>
+        <option value="verd">🟢</option>
+        <option value="taronja">🟠</option>
+        <option value="lila">🟣</option>
+        <option value="marro">🟤</option>
+      `;
+      openModal(`
+        <h2 style="color:var(--gold); margin-top:0;">🎨 Equacions de Colors a Psicomotricitat</h2>
+        <p>Completa cada suma de colors primaris i secundaris escollint el cercle de color que falta:</p>
+        
+        <div class="color-eq-row">
+          <span>🟡 + 🔵 =</span>
+          <select id="col1" class="color-select">${colorOptions}</select>
+        </div>
+
+        <div class="color-eq-row">
+          <span>🟡 +</span>
+          <select id="col2" class="color-select">${colorOptions}</select>
+          <span>= 🟠</span>
+        </div>
+
+        <div class="color-eq-row">
+          <span>🔴 + 🔵 =</span>
+          <select id="col3" class="color-select">${colorOptions}</select>
+        </div>
+
+        <div class="color-eq-row">
+          <select id="col4" class="color-select">${colorOptions}</select>
+          <span>+ 🔵 = 🟢</span>
+        </div>
+
+        <button class="btn btn-green" style="margin-top:8px;" onclick="checkColorMix()">Obrir Caixa de Material</button>
+      `);
+    }
+
+    function checkColorMix() {
+      const c1 = document.getElementById("col1").value;
+      const c2 = document.getElementById("col2").value;
+      const c3 = document.getElementById("col3").value;
+      const c4 = document.getElementById("col4").value;
+
+      if (c1 === "verd" && c2 === "vermell" && c3 === "lila" && c4 === "groc") {
+        state.flags.psico_recollit = true;
+        spawnWorldItem("psicomotricitat", "llanterna_buida", 26, 68);
+        closeModal();
+        showToast("🔦 Equacions de colors resoltes! Mira què ha caigut entre els cons!");
+      } else {
+        showToast("❌ Alguna mescla de colors no és correcta. Torna-ho a provar!");
+      }
+    }
+
+    // F) MENJADOR: Llengua Anglesa (Llanterna UV) -> 3r Dígit: 7
+    function openMenjadorChallenge() {
+      openModal(`
+        <h2 style="color:var(--gold); margin-top:0;">🟣 Missatge Secret al Menjador (English)</h2>
+        <p>Sota la llum ultraviolada apareix aquesta endevinalla en anglès:</p>
+        <blockquote style="background:#0f172a; padding:10px; border-left:4px solid #a855f7; border-radius:6px;">
+          <em>"I am a traditional sweet eaten at Christmas in Catalonia. I am made of toasted almonds, honey, sugar and egg white. What am I?"</em>
+        </blockquote>
+        <p>Escriu el nom d'aquest dolç típic (en català o anglès):</p>
+        <input type="text" id="eng-ans" class="puzzle-input" placeholder="Resposta..." />
+        <button class="btn btn-green" onclick="checkMenjador()">Comprovar</button>
+      `);
+    }
+    function checkMenjador() {
+      const val = document.getElementById("eng-ans").value.trim().toLowerCase();
+      if (val === "torró" || val === "torro" || val === "turron" || val === "turrón") {
+        state.digits.menjador = 7;
+        updateHUD(); saveState(); closeModal();
+        showToast("🍬 Delicious! Torró! Has aconseguit el 3r dígit: 7");
+      } else {
+        showToast("❌ Pista: ametlles torrades i mel (en català comença per T...).");
+      }
+    }
+
+    // G) PATICONTES: Puzle Lliscant d'Imatge 3x3 -> Apareixen les 2 claus soles a l'escena
+    function generateChristmasPuzzleSlices() {
+      const c = document.createElement("canvas");
+      c.width = 288; c.height = 288;
+      const ctx = c.getContext("2d");
+
+      const grad = ctx.createLinearGradient(0, 0, 0, 288);
+      grad.addColorStop(0, "#0f172a");
+      grad.addColorStop(1, "#1e3a8a");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 288, 288);
+
+      ctx.fillStyle = "#f8fafc";
+      ctx.fillRect(0, 235, 288, 53);
+
+      ctx.fillStyle = "#fef08a";
+      ctx.beginPath(); ctx.arc(230, 52, 24, 0, Math.PI * 2); ctx.fill();
+
+      ctx.fillStyle = "#78350f";
+      ctx.fillRect(128, 200, 32, 40);
+
+      ctx.fillStyle = "#15803d";
+      ctx.beginPath(); ctx.moveTo(144, 38); ctx.lineTo(75, 120); ctx.lineTo(213, 120); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#16a34a";
+      ctx.beginPath(); ctx.moveTo(144, 82); ctx.lineTo(60, 168); ctx.lineTo(228, 168); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#22c55e";
+      ctx.beginPath(); ctx.moveTo(144, 125); ctx.lineTo(45, 212); ctx.lineTo(243, 212); ctx.closePath(); ctx.fill();
+
+      ctx.fillStyle = "#facc15";
+      ctx.beginPath(); ctx.arc(144, 34, 12, 0, Math.PI * 2); ctx.fill();
+
+      const ornaments = [
+        { x: 125, y: 100, c: "#ef4444" }, { x: 165, y: 105, c: "#f59e0b" },
+        { x: 105, y: 150, c: "#38bdf8" }, { x: 145, y: 145, c: "#ef4444" },
+        { x: 185, y: 155, c: "#facc15" }, { x: 95, y: 195, c: "#f59e0b" },
+        { x: 145, y: 190, c: "#a855f7" }, { x: 195, y: 195, c: "#ef4444" }
+      ];
+      ornaments.forEach(o => {
+        ctx.fillStyle = o.c;
+        ctx.beginPath(); ctx.arc(o.x, o.y, 7, 0, Math.PI * 2); ctx.fill();
+      });
+
+      ctx.fillStyle = "#ef4444"; ctx.fillRect(65, 216, 34, 26);
+      ctx.fillStyle = "#facc15"; ctx.fillRect(79, 216, 6, 26);
+      ctx.fillStyle = "#3b82f6"; ctx.fillRect(190, 218, 32, 24);
+      ctx.fillStyle = "#f8fafc"; ctx.fillRect(203, 218, 6, 24);
+
+      const slices = {};
+      for (let i = 0; i < 8; i++) {
+        const r = Math.floor(i / 3), col = i % 3;
+        const piece = document.createElement("canvas");
+        piece.width = 96; piece.height = 96;
+        piece.getContext("2d").drawImage(c, col * 96, r * 96, 96, 96, 0, 0, 96, 96);
+        slices[i + 1] = piece.toDataURL();
+      }
+      return slices;
+    }
+
+    function openSlidingPuzzle() {
+      const slices = generateChristmasPuzzleSlices();
+      let board = [1, 2, 3, 4, 5, 6, 7, 8, 0];
+      let emptyIdx = 8;
+      for (let i = 0; i < 22; i++) {
+        const neighbors = getSlidingNeighbors3(emptyIdx);
+        const pick = neighbors[Math.floor(Math.random() * neighbors.length)];
+        [board[emptyIdx], board[pick]] = [board[pick], board[emptyIdx]];
+        emptyIdx = pick;
+      }
+
+      openModal(`
+        <h2 style="color:var(--gold); margin-top:0;">🎄 Puzle Nadalenc de Paticontes (3×3)</h2>
+        <p>Reconstrueix la imatge de l'arbre de Nadal fent lliscar les peces cap a l'espai buit (cantonada inferior dreta):</p>
+        <div id="sliding-grid" class="grid-sliding-3x3"></div>
+      `);
+
+      function renderGrid() {
+        const grid = document.getElementById("sliding-grid");
+        if (!grid) return;
+        grid.innerHTML = board.map((val, idx) => {
+          if (val === 0) return `<button class="tile-img-btn tile-empty"></button>`;
+          return `<button class="tile-img-btn" onclick="moveSlidingTile3(${idx})">
+            <img src="${slices[val]}" style="width:100%; height:100%; display:block;" />
+          </button>`;
+        }).join("");
+      }
+
+      window.moveSlidingTile3 = (idx) => {
+        const eIdx = board.indexOf(0);
+        if (getSlidingNeighbors3(eIdx).includes(idx)) {
+          [board[eIdx], board[idx]] = [board[idx], board[eIdx]];
+          renderGrid();
+          const won = board.slice(0, 8).every((v, i) => v === i + 1);
+          if (won) {
+            state.flags.ascensor_obert = true;
+            spawnWorldItem("paticontes", "clau_petita", 32, 62);
+            spawnWorldItem("paticontes", "clau_ascensor", 44, 62);
+            closeModal();
+            showToast("🛗 Puzle resolt! Han caigut dues claus sota el mural!");
+          }
+        }
+      };
+
+      renderGrid();
+    }
+
+    function getSlidingNeighbors3(idx) {
+      const r = Math.floor(idx / 3), c = idx % 3;
+      const res = [];
+      if (r > 0) res.push(idx - 3);
+      if (r < 2) res.push(idx + 3);
+      if (c > 0) res.push(idx - 1);
+      if (c < 2) res.push(idx + 1);
+      return res;
+    }
+
+    // H) OLIVERA: Angles de reflexió del mirall -> 4t Dígit: 2
+    function openMirrorPuzzle() {
+      openModal(`
+        <h2 style="color:var(--gold); margin-top:0;">🪞 Angles de Reflexió a l'Olivera</h2>
+        <p>Per portar el raig de sol fins al sensor del tronc ombrívol, orienta els 2 miralls escollint els angles exactes:</p>
+        <div style="background:#0f172a; padding:12px; border-radius:10px; margin-bottom:10px;">
+          <p style="margin-top:0;">1️⃣ El sol entra horitzontalment i necessita girar un <strong>angle recte</strong> cap avall:</p>
+          <select id="ang1" class="puzzle-input">
+            <option value="">Tria angle 1...</option>
+            <option value="30">30°</option>
+            <option value="45">45°</option>
+            <option value="60">60°</option>
+            <option value="90">90°</option>
+            <option value="180">180°</option>
+          </select>
+        </div>
+        <div style="background:#0f172a; padding:12px; border-radius:10px; margin-bottom:10px;">
+          <p style="margin-top:0;">2️⃣ El segon mirall ha d'obrir un <strong>angle agut igual a la meitat d'un angle recte</strong> per tocar el sensor:</p>
+          <select id="ang2" class="puzzle-input">
+            <option value="">Tria angle 2...</option>
+            <option value="30">30°</option>
+            <option value="45">45°</option>
+            <option value="60">60°</option>
+            <option value="90">90°</option>
+            <option value="180">180°</option>
+          </select>
+        </div>
+        <button class="btn btn-green" onclick="checkMirror()">Projectar Raig de Sol</button>
+      `);
+    }
+    function checkMirror() {
+      if (document.getElementById("ang1").value === "90" && document.getElementById("ang2").value === "45") {
+        state.digits.olivera = 2;
+        updateHUD(); saveState(); closeModal();
+        showToast("☀️ Llum al sensor! La placa s'obre i mostra el 4t dígit: 2");
+      } else {
+        showToast("❌ El raig de sol ha passat de llarg! Recorda: angle recte = 90° i la seva meitat = 45°.");
+      }
+    }
+
+    // I) SALA DE MESTRES: Diari Secret (Substitució de símbols + Lectura inversa amb Mirall) -> Pen Drive USB
+    function openNewspaperSecretChallenge() {
+      openModal(`
+        <h2 style="color:var(--gold); margin-top:0;">📰 El Missatge Secret del Diari</h2>
+        <p>A la portada del diari de la Sala de Mestres hi ha aquesta nota encriptada i escrita <strong>a l'inrevés</strong>:</p>
+        
+        <div id="mirror-surface" class="mirror-box">
+          ⚡ 🌀 ⭐ ❄️ 🌙 ☀️ ❄️
+        </div>
+
+        <div style="text-align:center; margin-bottom:12px;">
+          <button class="btn btn-blue" onclick="toggleMirrorFlip()">🪞 Girar amb el Mirall de mà</button>
+        </div>
+
+        <div style="background:#0f172a; padding:10px 14px; border-radius:10px; border:1px solid #334155; font-size:0.95rem; text-align:center;">
+          <strong>Clau de Símbols:</strong><br/>
+          ❄️ = C &nbsp;|&nbsp; ☀️ = O &nbsp;|&nbsp; 🌙 = N &nbsp;|&nbsp; ⭐ = E &nbsp;|&nbsp; 🌀 = R &nbsp;|&nbsp; ⚡ = T
+        </div>
+
+        <p style="margin-top:12px;">1️⃣ Primer substitueix cada símbol per la seva lletra i 2️⃣ llegeix-ho amb el mirall per escriure la paraula secreta:</p>
+        <input type="text" id="news-ans" class="puzzle-input" placeholder="Paraula secreta..." style="text-transform:uppercase;" />
+        <button class="btn btn-green" onclick="checkNewspaperSecret()">Desbloquejar</button>
+      `);
+    }
+
+    function toggleMirrorFlip() {
+      const box = document.getElementById("mirror-surface");
+      if (box) box.classList.toggle("mirror-flipped");
+    }
+
+    function checkNewspaperSecret() {
+      const val = document.getElementById("news-ans").value.trim().toUpperCase();
+      if (val === "CONCERT") {
+        state.flags.pendrive_agafat = true;
+        spawnWorldItem("sala_mestres", "pendrive", 52, 60);
+        closeModal();
+        showToast("💾 Exacte: CONCERT! S'ha obert un compartiment sota el diari!");
+      } else {
+        showToast("❌ Recorda: substitueix els símbols (T-R-E-C-N-O-C) i llegeix-ho del revés amb el mirall!");
+      }
+    }
+
+    // J) PASSADÍS SUPERIOR: Blue-Bot -> Apareixen Pinces llargues soles a l'escena (prop de la Mafalda)
+    function openBlueBotGame() {
+      openModal(`
+        <h2 style="color:var(--gold); margin-top:0;">🤖 Programació del Blue-Bot</h2>
+        <p>El Blue-Bot mira cap al <strong>Nord (Amunt)</strong>. Per arribar a la casella on hi ha les Pinces llargues ha d'avançar <strong>2 caselles endavant</strong>, girar a la <strong>dreta</strong> i avançar <strong>1 casella</strong>.</p>
+        <p>Quina seqüència de botons li has de programar?</p>
+        <div style="display:grid; gap:8px; margin:12px 0;">
+          <button class="btn btn-blue" onclick="checkBlueBot(false)">⬆️ ⬆️ ⬅️ ⬆️</button>
+          <button class="btn btn-blue" onclick="checkBlueBot(true)">⬆️ ⬆️ ➡️ ⬆️</button>
+          <button class="btn btn-blue" onclick="checkBlueBot(false)">⬆️ ➡️ ⬆️ ⬆️</button>
+        </div>
+      `);
+    }
+    function checkBlueBot(ok) {
+      if (ok) {
+        state.flags.pinces_agafades = true;
+        spawnWorldItem("passadis_sup", "pinces", 29, 50);
+        closeModal();
+        showToast("🤖 Biiip! El Blue-Bot ha empès un objecte fora del panell!");
+      } else {
+        showToast("❌ El Blue-Bot ha sortit del camí! Fixa't en el gir a la dreta.");
+      }
+    }
+
+    // K) TUTORIA SUPERIOR: Fraccions -> 5è Dígit: 5
+    function openFractionsChallenge() {
+      openModal(`
+        <h2 style="color:var(--gold); margin-top:0;">📐 Full de la Fotocopiadora (Fraccions)</h2>
+        <p>En treure el full encallat amb les pinces llegeixes aquest problema:</p>
+        <p><em>"A la prestatgeria de Tutoria hi ha <strong>150 llapis de colors</strong>. Si <strong>3/5 parts</strong> són de colors càlids (vermell, taronja i groc), quants llapis són de colors freds?"</em></p>
+        <p>Divideix el resultat entre 12 per obtenir el 5è dígit:</p>
+        <input type="number" id="frac-ans" class="puzzle-input" placeholder="5è dígit..." />
+        <button class="btn btn-green" onclick="checkFractions()">Comprovar</button>
+      `);
+    }
+    function checkFractions() {
+      if (Number(document.getElementById("frac-ans").value) === 5) {
+        state.digits.tutoria = 5;
+        updateHUD(); saveState(); closeModal();
+        showToast("🎯 Molt ben calculat (60 llapis freds ÷ 12 = 5)! El 5è dígit secret és el 5");
+      } else {
+        showToast("❌ Calcula primer 3/5 de 150 (= 90), resta-ho del total (= 60) i divideix entre 12!");
+      }
+    }
+
+    // L) CLASSE DE 6È: Piràmide Numèrica de Nombres Enters -> 6è Dígit: 8
+    function openPyramidChallenge() {
+      openModal(`
+        <h2 style="color:var(--gold); margin-top:0;">🧮 Piràmide Numèrica de Nombres Enters (6è)</h2>
+        <p>Cada casella és la <strong>suma de les dues caselles que té just a sota</strong>. Completa els buits (vigila els signes negatius!) per descobrir el cim:</p>
+        <div style="margin:14px 0;">
+          <div class="pyramid-row">
+            <input type="number" id="p_top" class="pyr-input" placeholder="?" />
+          </div>
+          <div class="pyramid-row">
+            <input type="number" id="p_m1" class="pyr-input" placeholder="?" />
+            <div class="pyr-cell">5</div>
+          </div>
+          <div class="pyramid-row">
+            <div class="pyr-cell">-4</div>
+            <input type="number" id="p_b2" class="pyr-input" placeholder="?" />
+            <div class="pyr-cell">-2</div>
+          </div>
+          <div class="pyramid-row">
+            <div class="pyr-cell">-9</div>
+            <div class="pyr-cell">5</div>
+            <div class="pyr-cell">2</div>
+            <input type="number" id="p_base4" class="pyr-input" placeholder="?" />
+          </div>
+        </div>
+        <button class="btn btn-green" onclick="checkPyramid()">Validar Piràmide</button>
+      `);
+    }
+    function checkPyramid() {
+      const base4 = Number(document.getElementById("p_base4").value);
+      const b2 = Number(document.getElementById("p_b2").value);
+      const m1 = Number(document.getElementById("p_m1").value);
+      const top = Number(document.getElementById("p_top").value);
+
+      if (base4 === -4 && b2 === 7 && m1 === 3 && top === 8) {
+        state.digits.classe6 = 8;
+        updateHUD(); saveState(); closeModal();
+        showToast("🏆 Piràmide d'enters perfecta! El 6è i últim dígit és el 8!");
+      } else {
+        showToast("❌ Revisa les sumes amb nombres negatius! Recorda: (+5) + (+2) = +7, i (-4) + (+7) = +3.");
+      }
+    }
+
+    // M) VESTÍBUL: Caixa Forta Final, Música Nadalenca, Confeti i Rànquings Separats
+    function openFinalSafe() {
+      const hasCard = hasItem("targeta3d");
+      openModal(`
+        <h2 style="color:var(--gold); margin-top:0;">🔐 Caixa Forta Central del Vestíbul</h2>
+        <p>Per alliberar la <strong>Clau Mestra</strong> de l'escola necessites:</p>
+        <ul>
+          <li>Targeta d'Accés 3D: <strong>${hasCard ? "✅ A punt a l'inventari" : "❌ Encara no la tens (ves a 3D/Robòtica)"}</strong></li>
+          <li>Codi secret de 6 dígits (en l'ordre de la Llibreta):</li>
+        </ul>
+        <input type="text" id="final-code" class="puzzle-input" maxlength="6" placeholder="Ex: 123456" style="letter-spacing:6px; font-size:1.3rem; text-align:center; width:200px;" />
+        <br/><br/>
+        <button class="btn btn-gold" onclick="checkFinalSafe()">Obrir la Caixa Forta!</button>
+      `);
+    }
+
+    function checkFinalSafe() {
+      if (!hasItem("targeta3d")) {
+        showToast("❌ Primer has d'imprimir i recollir la Targeta d'Accés 3D a l'aula de Robòtica!");
+        return;
+      }
+      const code = document.getElementById("final-code").value.trim();
+      if (code === "497258") {
+        state.finished = true;
+        clearInterval(timerInterval);
+        saveState();
+        
+        playSound("victory");
+        launchConfetti();
+
+        const roleLabel = state.role === "mestre" ? "🍎 Mestre/a" : "🎒 Alumne/a";
+
+        // Còpia de seguretat local
+        let ranking = [];
+        try { ranking = JSON.parse(safeGetStorage(RANKING_KEY) || "[]"); } catch (e) {}
+        ranking.push({
+          team: state.teamName,
+          score: state.score,
+          seconds: state.seconds,
+          role: state.role
+        });
+        safeSetStorage(RANKING_KEY, JSON.stringify(ranking));
+
+        // Enviament automàtic a Google Sheets
+        if (SCRIPT_URL.startsWith("https://")) {
+          fetch(SCRIPT_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+              team: state.teamName,
+              score: state.score,
+              seconds: state.seconds,
+              role: state.role
+            })
+          }).catch(() => {});
+        }
+
+        openModal(`
+          <div style="text-align:center;">
+            <div style="font-size:2.6rem; margin-bottom:6px;">🎊🎄🏆🎄🎊</div>
+            <h1 style="color:var(--green); margin-top:0;">MISSIÓ COMPLETADA, ${state.teamName.toUpperCase()}!</h1>
+            <p style="font-size:1.05rem;">Categoria: <strong>${roleLabel}</strong> • Heu superat <strong>SCAPE ARQUES: Operació Nadal</strong>! Bones vacances!</p>
+            <div style="background:#0f172a; padding:14px; border-radius:12px; margin:14px 0; border:2px solid var(--gold);">
+              <p style="margin:4px 0; font-size:1.15rem;">⏱️ Temps total: <strong>${formatTime(state.seconds)}</strong></p>
+              <p style="margin:4px 0; font-size:1.25rem; color:var(--gold);">⭐ Puntuació final: <strong>${state.score} punts</strong></p>
+            </div>
+            <button class="btn btn-blue" onclick="showLeaderboard('${state.role}')">🏆 Veure Rànquing (${state.role === "mestre" ? "Mestres" : "Alumnes"})</button>
+          </div>
+        `);
+      } else {
+        playSound("error");
+        showToast("❌ Codi incorrecte! Comprova l'ordre dels 6 dígits a la Llibreta.");
+      }
+    }
+
+    // =========================================================
+    // 6. PLÀNOL HORITZONTAL AMB XINXETES CENTRADES A CADA SALA
+    // =========================================================
+    function openMap() {
+      const upperFloorUnlocked = state.flags.ascensor_obert;
+
+      const mapPins = [
+        { id: "biblioteca",      label: "📚 Biblioteca",      x: 11, y: 14 },
+        { id: "consergeria",     label: "🔑 Consergeria",     x: 21, y: 26 },
+        { id: "vestibul",        label: "🚪 Vestíbul",        x: 28, y: 42 },
+        { id: "psicomotricitat", label: "🤸 Psicomotricitat", x: 26, y: 61 },
+        { id: "parc_infantil",   label: "🛝 Parc Infantil",   x: 16, y: 82 },
+        { id: "olivera",         label: "🌳 Olivera",         x: 36, y: 16 },
+        { id: "robotica",        label: "🤖 3D / Robòtica",   x: 53, y: 11 },
+        { id: "sala_mestres",    label: "☕ Sala Mestres",    x: 54, y: 26 },
+        { id: "pingpong",        label: "🏓 Ping-Pong",       x: 53, y: 45 },
+        { id: "pista",           label: "⚽ Pista",           x: 68, y: 74 },
+        { id: "paticontes",      label: "📖 Paticontes",      x: 70, y: 11 },
+        { id: "menjador",        label: "🍽️ Menjador",        x: 87, y: 14 },
+        { id: "gimnas",          label: "🎭 Gimnàs",          x: 88, y: 36 },
+        { id: "picnic",          label: "🧺 Pícnic",          x: 88, y: 54 },
+        { id: "musica",          label: "🎵 Música",          x: 88, y: 72 }
+      ];
+
+      const pinsHTML = mapPins.map(p => `
+        <button class="map-pin"
+                style="left:${p.x}%; top:${p.y}%;"
+                onclick="goRoom('${p.id}')"
+                title="Anar a ${p.label}">
+          ${p.label}
+        </button>
+      `).join("");
+
+      openModal(`
+        <h2 style="margin:0 0 8px 0; color:var(--gold); font-size:1.15rem; padding-right:36px;">🗺️ Plànol Interactiu de l'Escola</h2>
+        <div class="map-stage">
+          <img src="mapa escola.jpeg" alt="Plànol de l'escola" class="map-rotated-img" />
+          ${pinsHTML}
+        </div>
+        <div style="margin-top:8px; padding-top:8px; border-top:1px solid #334155; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+          <span style="font-size:0.92rem; font-weight:bold; color:#93c5fd;">🏢 Pis Superior:</span>
+          ${upperFloorUnlocked ? `
+            <div style="display:flex; flex-wrap:wrap; gap:6px;">
+              <button class="btn btn-blue" style="padding:6px 12px;" onclick="goRoom('passadis_sup')">🤖 Passadís Superior</button>
+              <button class="btn btn-blue" style="padding:6px 12px;" onclick="goRoom('tutoria_sup')">📐 Tutoria Superior</button>
+              <button class="btn btn-blue" style="padding:6px 12px;" onclick="goRoom('classe_sup')">🧮 Classe de 6è</button>
+            </div>
+          ` : `
+            <span style="font-size:0.84rem; color:#fca5a5;">🔒 Bloquejat (cal obrir l'ascensor a <strong>Paticontes</strong>).</span>
+          `}
+        </div>
+      `);
+    }
+
+    function goRoom(roomId) {
+      closeModal();
+      renderRoom(roomId);
+    }
+
+    function openNotebook() {
+      const d = state.digits;
+      openModal(`
+        <h2 style="margin-top:0; color:var(--gold);">🔢 Llibreta dels 6 Dígits Secrets</h2>
+        <p>Aquests són els 6 dígits en l'ordre exacte per obrir la caixa forta del <strong>Vestíbul</strong>:</p>
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap:10px; margin-top:12px;">
+          <div class="stat-badge">1️⃣ Biblioteca:<br><span style="font-size:1.4rem; color:var(--gold);">${d.biblio ?? "?"}</span></div>
+          <div class="stat-badge">2️⃣ Música:<br><span style="font-size:1.4rem; color:var(--gold);">${d.musica ?? "?"}</span></div>
+          <div class="stat-badge">3️⃣ Menjador:<br><span style="font-size:1.4rem; color:var(--gold);">${d.menjador ?? "?"}</span></div>
+          <div class="stat-badge">4️⃣ Olivera:<br><span style="font-size:1.4rem; color:var(--gold);">${d.olivera ?? "?"}</span></div>
+          <div class="stat-badge">5️⃣ Tutoria Sup.:<br><span style="font-size:1.4rem; color:var(--gold);">${d.tutoria ?? "?"}</span></div>
+          <div class="stat-badge">6️⃣ Classe 6è:<br><span style="font-size:1.4rem; color:var(--gold);">${d.classe6 ?? "?"}</span></div>
+        </div>
+      `);
+    }
+
+    // =========================================================
+    // RÀNQUINGS SEPARATS (ALUMNES / MESTRES)
+    // =========================================================
+    let cachedAllRankings = [];
+    let currentRankTab = "alumne";
+
+    async function showLeaderboard(initialTab) {
+      currentRankTab = initialTab || selectedRole || "alumne";
+
+      openModal(`
+        <h2 style="margin-top:0; color:var(--gold);">🏆 Rànquings — SCAPE ARQUES: Operació Nadal</h2>
+        <div class="rank-tabs">
+          <button id="tab-rank-alumne" class="rank-tab-btn ${currentRankTab === "alumne" ? "active" : ""}" onclick="switchRankTab('alumne')">🎒 Rànquing Alumnes</button>
+          <button id="tab-rank-mestre" class="rank-tab-btn ${currentRankTab === "mestre" ? "active" : ""}" onclick="switchRankTab('mestre')">🍎 Rànquing Mestres</button>
+        </div>
+        <p id="rank-status" style="color:#93c5fd; font-size:0.88rem; margin:0 0 8px;">⏳ Carregant classificació...</p>
+        <table style="width:100%; border-collapse:collapse; text-align:left;">
+          <thead>
+            <tr style="background:#0f172a; color:#93c5fd;">
+              <th style="padding:8px;">#</th>
+              <th style="padding:8px;" id="rank-col-name">Equip</th>
+              <th style="padding:8px;">Puntuació</th>
+              <th style="padding:8px;">Temps</th>
+            </tr>
+          </thead>
+          <tbody id="rank-tbody"></tbody>
+        </table>
+      `);
+
+      try {
+        if (SCRIPT_URL.startsWith("https://")) {
+          const res = await fetch(SCRIPT_URL);
+          cachedAllRankings = await res.json();
+          const st = document.getElementById("rank-status");
+          if (st) st.textContent = "🌐 Classificació en directe actualitzada";
+        } else {
+          throw new Error("URL no configurada");
+        }
+      } catch (err) {
+        try { cachedAllRankings = JSON.parse(safeGetStorage(RANKING_KEY) || "[]"); } catch (e) { cachedAllRankings = []; }
+        const st = document.getElementById("rank-status");
+        if (st) st.textContent = "📱 Mostrant puntuacions locals d'aquest dispositiu";
+      }
+
+      renderRankTable();
+    }
+
+    function switchRankTab(tab) {
+      currentRankTab = tab;
+      document.getElementById("tab-rank-alumne").classList.toggle("active", tab === "alumne");
+      document.getElementById("tab-rank-mestre").classList.toggle("active", tab === "mestre");
+      renderRankTable();
+    }
+
+    function renderRankTable() {
+      const tbody = document.getElementById("rank-tbody");
+      const colName = document.getElementById("rank-col-name");
+      if (!tbody) return;
+
+      colName.textContent = currentRankTab === "mestre" ? "Mestre/a" : "Equip";
+
+      const filtered = cachedAllRankings
+        .filter(r => (r.role || "alumne") === currentRankTab)
+        .sort((a, b) => b.score - a.score || a.seconds - b.seconds);
+
+      tbody.innerHTML = filtered.length ? filtered.map((r, i) => `
+        <tr style="border-bottom:1px solid #334155;">
+          <td style="padding:8px;">${i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : i + 1}</td>
+          <td style="padding:8px; font-weight:bold;">${r.team}</td>
+          <td style="padding:8px; color:var(--gold); font-weight:bold;">${r.score} pts</td>
+          <td style="padding:8px;">${formatTime(r.seconds)}</td>
+        </tr>
+      `).join("") : `<tr><td colspan="4" style="padding:16px; text-align:center; color:#94a3b8;">Encara no hi ha cap puntuació registrada a la categoria de ${currentRankTab === "mestre" ? "Mestres" : "Alumnes"}.</td></tr>`;
+    }
+
+    // =========================================================
+    // 7. MODALS I NOTIFICACIONS
+    // =========================================================
+    function openModal(html) {
+      document.getElementById("modal-content").innerHTML = html;
+      document.getElementById("modal-backdrop").style.display = "flex";
+    }
+
+    function closeModal() {
+      clearInterval(dodgeInterval);
+      document.getElementById("modal-backdrop").style.display = "none";
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { t.style.display = "none"; }, 4000);
+    }
+
+    window.onload = loadState;
+  </script>
+</body>
+</html>
